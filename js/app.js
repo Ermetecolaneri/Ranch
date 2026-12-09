@@ -78,6 +78,8 @@
       else Eventi.lista(view, ctx);
     } else if (sez === 'cassa') {
       Cassa.mostra(view, ctx);
+    } else if (sez === 'bet' && ctx.bet) {
+      Bet.mostra(view, parti[1], ctx);
     } else if (sez === 'admin') {
       Admin.mostra(view, parti[1], ctx);
     } else if (IN_ARRIVO[sez]) {
@@ -88,7 +90,7 @@
   }
 
   // ---------- swipe a destra / sinistra per passare tra le sezioni ----------
-  var SEZIONI = ['soci', 'progetti', 'eventi', 'cassa', 'admin'];
+  var SEZIONI = ['soci', 'progetti', 'eventi', 'cassa', 'bet', 'admin'];
   var tocco = null;
   function scorreInOrizzontale(el) {
     for (; el && el !== document.body; el = el.parentElement) {
@@ -108,7 +110,7 @@
     var dx = e.changedTouches[0].clientX - tocco.x, dy = e.changedTouches[0].clientY - tocco.y, dt = Date.now() - tocco.t;
     tocco = null;
     if (dt > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-    var elenco = SEZIONI.filter(function (s) { return s !== 'admin' || (ctx.me && ctx.me.admin); });
+    var elenco = SEZIONI.filter(function (s) { return (s !== 'admin' || (ctx.me && ctx.me.admin)) && (s !== 'bet' || ctx.bet); });
     var attuale = (location.hash.replace(/^#\/?/, '') || 'soci').split('/')[0];
     var i = elenco.indexOf(attuale);
     if (i < 0) return;
@@ -135,5 +137,13 @@
   ctx.ricaricaJoint = function () {
     return RanchAPI.getJoint().then(function (j) { window.RanchJoint = j || { attivo: false }; }).catch(function () {});
   };
-  Promise.all([pronto, ctx.ricaricaJoint()]).then(route);
+  // Ranch Bet: la scheda compare solo se il database la rende visibile (in test solo all'admin)
+  ctx.bet = false;
+  var bet = pronto.then(function () {
+    if (!ctx.k || !RanchAPI.betVisibile) return;
+    return RanchAPI.betVisibile(ctx.k).then(function (v) {
+      ctx.bet = !!v; document.getElementById('tab-bet').hidden = !ctx.bet;
+    }).catch(function () {});
+  });
+  Promise.all([pronto, ctx.ricaricaJoint(), bet]).then(route);
 })();

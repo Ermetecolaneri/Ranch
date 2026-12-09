@@ -856,5 +856,21 @@
     return p;
   }
 
-  window.RanchAPI = Object.assign({ demo: DEMO }, DEMO ? demo : reale);
+  // ----- Ranch Bet -----
+  function fotoSoci(d) { if (d && d.soci) d.soci.forEach(conFoto); return d; }
+  var bet = DEMO ? {
+    betVisibile: function () { return Promise.resolve(false); }
+  } : {
+    betVisibile: function (k) { return rpc('bet_visibile', { p_k: k || null }); },
+    betQuestionario: function (k) { return rpc('bet_questionario', { p_k: k }).then(fotoSoci); },
+    betSalvaDiretta: function (k, domanda, valore) { return rpc('bet_salva_diretta', { p_k: k, p_domanda: domanda, p_valore: valore }); },
+    betSalvaH2h: function (k, a, b, valore) { return rpc('bet_salva_h2h', { p_k: k, p_a: a, p_b: b, p_valore: valore }); },
+    betSalvaPronostico: function (k, id) { return rpc('bet_salva_pronostico', { p_k: k, p_socio: id }); },
+    betInvia: function (k) { return rpc('bet_invia', { p_k: k }); },
+    betGriglia: function (k) { return rpc('bet_griglia', { p_k: k || null }).then(fotoSoci); },
+    betAdmin: function (k) { return rpc('bet_admin', { p_k: k }).then(fotoSoci); },
+    betAdminAzione: function (k, azione, giorni) { return rpc('bet_admin_azione', { p_k: k, p_azione: azione, p_giorni: giorni || 7 }).then(fotoSoci); }
+  };
+
+  window.RanchAPI = Object.assign({ demo: DEMO }, DEMO ? demo : reale, bet);
 })();
