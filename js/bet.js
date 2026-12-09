@@ -37,7 +37,7 @@ window.Bet = (function () {
       var g = r[0], q = r[1];
       view.innerHTML =
         '<div class="bet-testa"><h1>Ranch Bet</h1>' +
-          (g.fase === 'test' ? '<span class="badge bet-test">Test · lo vedi solo tu</span>' : '') + '</div>' +
+          (g.fase === 'test' ? '<span class="badge bet-test">Test · visibile solo ai tester</span>' : '') + '</div>' +
         boxQuestionario(q) +
         '<section id="bet-griglia"></section>' +
         (ctx.me.admin ? '<section class="riquadro" id="bet-admin"></section>' : '');
@@ -275,7 +275,7 @@ window.Bet = (function () {
     var inviati = a.soci.filter(function (s) { return s.inviato; }).length;
     var test = a.fase === 'test';
     el.innerHTML = '<h2 style="margin-top:0">Admin · Ranch Bet</h2>' +
-      '<p class="small">Fase <b>' + (test ? 'test (visibile solo a te)' : 'pubblica') + '</b> · questionario <b>' + a.stato + '</b>' +
+      '<p class="small">Fase <b>' + (test ? 'test (visibile a te e ai tester)' : 'pubblica') + '</b> · questionario <b>' + a.stato + '</b>' +
         (a.scadenza ? ' · scade il ' + UI.data(a.scadenza) : '') + '</p>' +
       '<p class="muted small">Inviati ' + inviati + ' su ' + a.soci.length + '</p>' +
       '<ul class="righe-admin bet-adm-soci">' + a.soci.map(function (s) {
