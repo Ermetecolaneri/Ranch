@@ -13,6 +13,11 @@ window.Bet = (function () {
     { t: 'Alla Parente, in discesa: come la fai?', r: ['Freno tutto', 'Prudente', 'Normale', 'Spingo', 'Giù a tutta'] }
   ];
   var GIUDIZI = [[2, 'Nettamente'], [1, 'Un po’'], [0, 'Pari'], [-1, 'Un po’'], [-2, 'Nettamente']];
+  // due livelli per ogni testa a testa
+  var LIVELLI = [
+    { t: 'giro', icona: '⚡', titolo: 'Tempo secco', domanda: 'Chi fa il giro più veloce?' },
+    { t: 'passo', icona: '🏁', titolo: 'Passo gara', domanda: 'Chi tiene il ritmo più a lungo?' }
+  ];
 
   function nome1(s) { return esc(String(s.nome || '').split(' ')[0]); }
   function num(x, dec) { return (Number(x) || 0).toLocaleString('it-IT', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }); }
@@ -49,7 +54,7 @@ window.Bet = (function () {
   function risposteDate(q) {
     return Object.keys(q.dirette).length + q.h2h.length + (q.pronostico ? 1 : 0);
   }
-  function risposteAttese(q) { var n = q.soci.length - 1; return 7 + n * (n - 1) / 2 + 1; }
+  function risposteAttese(q) { var n = q.soci.length - 1; return 7 + n * (n - 1) + 1; }
 
   function boxQuestionario(q) {
     if (!q || q.stato !== 'aperto') return '';
@@ -60,7 +65,7 @@ window.Bet = (function () {
         '<p class="muted small">Hanno risposto ' + q.inviati + ' soci su ' + q.totali + '. Le quote escono alla chiusura.</p>' + scad + '</div>';
     }
     return '<div class="riquadro bet-q"><b>Questionario iniziale</b>' +
-      '<p class="small">Serve a calcolare le quote di partenza: 7 domande su di te, i testa a testa tra gli altri soci e un pronostico. ' +
+      '<p class="small">Serve a calcolare le quote di partenza: 7 domande su di te, i testa a testa tra gli altri soci (tempo secco e passo gara) e un pronostico. ' +
       'Le tue risposte restano riservate.</p>' +
       '<div class="barra"><span style="width:' + Math.round(fatte / tot * 100) + '%"></span></div>' +
       '<p class="muted small">' + fatte + ' risposte su ' + tot + ' · hanno già inviato ' + q.inviati + ' su ' + q.totali + '</p>' + scad +
@@ -76,6 +81,8 @@ window.Bet = (function () {
     var soci = conQuote(g.soci), mioId = ctx.me && ctx.me.id;
     var popolo = soci.slice().sort(function (a, b) { return b.voti - a.voti; })[0];
     var su = soci.slice().sort(function (a, b) { return b.delta - a.delta; })[0];
+    var reGiro = soci.filter(function (s) { return s.giro != null; }).sort(function (a, b) { return b.giro - a.giro; })[0];
+    var rePasso = soci.filter(function (s) { return s.passo != null; }).sort(function (a, b) { return b.passo - a.passo; })[0];
     var ego = soci.filter(function (s) { return s.auto != null; }).sort(function (a, b) { return (b.auto - b.gruppo) - (a.auto - a.gruppo); })[0];
     el.innerHTML =
       (g.anteprima ? '<p class="bet-anteprima small">Anteprima calcolata sulle risposte di ora: gli altri la vedranno solo alla chiusura.</p>' : '') +
@@ -83,6 +90,8 @@ window.Bet = (function () {
         kpi('🏆 Favorito', soci[0], 'quota ' + num(soci[0].quota, 2)) +
         (popolo && popolo.voti ? kpi('📣 Favorito del popolo', popolo, popolo.voti + (popolo.voti === 1 ? ' voto' : ' voti')) : '') +
         (su && su.delta > 0 ? kpi('📈 In crescita', su, '+' + num(su.delta)) : '') +
+        (reGiro ? kpi('⚡ Re del tempo secco', reGiro, num(reGiro.giro)) : '') +
+        (rePasso ? kpi('🏁 Re del passo gara', rePasso, num(rePasso.passo)) : '') +
         (ego ? kpi('🦚 Più ego', ego, (ego.auto - ego.gruppo >= 0 ? '+' : '') + num(ego.auto - ego.gruppo)) : '') +
       '</div>' +
       '<div class="bet-tabella">' +
@@ -93,7 +102,7 @@ window.Bet = (function () {
             '<span class="pos-n">' + (i + 1) + '</span>' + UI.avatar(s, 32) +
             '<span class="bet-nome">' + esc(s.nome) + (i === 0 ? ' 👑' : '') +
               '<span class="sotto-voce">' + (d > 0 ? '<span class="pos">▲ ' + d + '</span>' : d < 0 ? '<span class="neg">▼ ' + (-d) + '</span>' : '= ') +
-              ' · ' + Math.round(s.p * 100) + '%</span></span>' +
+              ' · ' + Math.round(s.p * 100) + '%' + specialista(s) + '</span></span>' +
             '<span class="n"><b>' + num(s.rating) + '</b></span>' +
             '<span class="n">' + num(s.quota, 2) + '</span>' +
             '<span class="n">' + linea(s.storico) + '</span></button>';
@@ -108,6 +117,12 @@ window.Bet = (function () {
     });
   }
 
+  // chi rende di più sul giro secco o sul passo gara (differenza di almeno 30 punti)
+  function specialista(s) {
+    if (s.giro == null || s.passo == null) return '';
+    var d = s.giro - s.passo;
+    return d >= 30 ? ' · ⚡ da giro secco' : d <= -30 ? ' · 🏁 da passo gara' : '';
+  }
   function kpi(etichetta, s, sotto) {
     return '<div class="metrica bet-kpi"><span>' + etichetta + '</span><strong>' + UI.avatar(s, 24) + ' ' + nome1(s) + '</strong>' +
       '<span class="muted small">' + sotto + '</span></div>';
@@ -135,6 +150,8 @@ window.Bet = (function () {
       '<div class="kpi-griglia">' +
         '<div class="metrica"><span>Rating</span><strong>' + num(s.rating) + '</strong></div>' +
         '<div class="metrica"><span>Quota titolo</span><strong>' + num(s.quota, 2) + '</strong><span class="muted small">' + Math.round(s.p * 100) + '% di vincere</span></div>' +
+        (s.giro != null ? '<div class="metrica"><span>⚡ Tempo secco</span><strong>' + num(s.giro) + '</strong></div>' : '') +
+        (s.passo != null ? '<div class="metrica"><span>🏁 Passo gara</span><strong>' + num(s.passo) + '</strong></div>' : '') +
         (s.gruppo != null ? '<div class="metrica"><span>Voto del gruppo</span><strong>' + num(s.gruppo) + '</strong></div>' : '') +
         (s.auto != null ? '<div class="metrica"><span>Autostima</span><strong>' + num(s.auto) + '</strong></div>' : '') +
         (egoV != null ? '<div class="metrica"><span>Indice ego</span><strong>' + (egoV >= 0 ? '+' : '') + num(egoV) + '</strong><span class="muted small">' +
@@ -161,7 +178,8 @@ window.Bet = (function () {
       if (q.inviato || q.stato !== 'aperto') { location.hash = '#/bet'; return; }
       var io = q.io, altri = q.soci.filter(function (s) { return s.id !== io; });
       var perId = {}; q.soci.forEach(function (s) { perId[s.id] = s; });
-      var h2h = {}; q.h2h.forEach(function (x) { h2h[x.a + '|' + x.b] = x.v; });
+      var h2h = {}; q.h2h.forEach(function (x) { h2h[x.a + '|' + x.b + '|' + x.t] = x.v; });
+      function chiave(c, t) { return c.a.id + '|' + c.b.id + '|' + t; }
 
       // passi: 7 domande, tutte le coppie (ordine mescolato in modo stabile), pronostico, riepilogo
       var coppie = [];
@@ -178,16 +196,16 @@ window.Bet = (function () {
 
       function fatto(p) {
         if (p.tipo === 'd') return String(p.n) in q.dirette;
-        if (p.tipo === 'h') return (p.c.a.id + '|' + p.c.b.id) in h2h;
+        if (p.tipo === 'h') return LIVELLI.every(function (l) { return chiave(p.c, l.t) in h2h; });
         if (p.tipo === 'p') return !!q.pronostico;
         return false;
       }
       var at = 0;
       while (at < passi.length - 1 && fatto(passi[at])) at++;
 
-      function salva(promessa, poi) {
+      function salva(promessa, poi, resta) {
         view.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
-        promessa.then(function () { poi(); at++; disegna(); })
+        promessa.then(function () { poi(); if (!resta || !resta()) at++; disegna(); })
           .catch(function (e) { UI.toast(e && e.utente ? e.message : 'Non salvato. Riprova.'); disegna(); });
       }
 
@@ -206,16 +224,20 @@ window.Bet = (function () {
             }).join('') + (d.salta ? '<button type="button" class="btn bet-scelta salta' + (String(p.n) in q.dirette && cur === null ? ' sel' : '') +
               '" data-v="">' + esc(d.salta) + '</button>' : '') + '</div>';
         } else if (p.tipo === 'h') {
-          var c = p.c, k = c.a.id + '|' + c.b.id, v0 = h2h[k];
+          var c = p.c;
           var nh = passi.indexOf(p) - 6;
-          corpo = '<p class="bet-sezione">Testa a testa · ' + nh + ' di ' + coppie.length + '</p><h2 class="bet-domanda">Chi va più forte?</h2>' +
-            '<div class="bet-duello"><div>' + UI.avatar(c.a, 64) + '<b>' + esc(c.a.nome) + '</b></div><span class="bet-vs">VS</span>' +
-              '<div>' + UI.avatar(c.b, 64) + '<b>' + esc(c.b.nome) + '</b></div></div>' +
-            '<div class="bet-giudizi">' + GIUDIZI.map(function (g) {
-              var chi = g[0] > 0 ? nome1(c.a) : g[0] < 0 ? nome1(c.b) : '';
-              return '<button type="button" class="btn bet-giudizio g' + (g[0] + 2) + (v0 === g[0] ? ' sel' : '') + '" data-v="' + g[0] + '">' +
-                esc(g[1]) + (chi ? '<br><b>' + chi + '</b>' : '') + '</button>';
-            }).join('') + '</div>';
+          corpo = '<p class="bet-sezione">Testa a testa · ' + nh + ' di ' + coppie.length + '</p>' +
+            '<div class="bet-duello"><div>' + UI.avatar(c.a, 56) + '<b>' + esc(c.a.nome) + '</b></div><span class="bet-vs">VS</span>' +
+              '<div>' + UI.avatar(c.b, 56) + '<b>' + esc(c.b.nome) + '</b></div></div>' +
+            LIVELLI.map(function (l) {
+              var v0 = h2h[chiave(c, l.t)];
+              return '<div class="bet-livello"><h2 class="bet-domanda-liv">' + l.icona + ' ' + esc(l.titolo) + ' <span class="muted small">' + esc(l.domanda) + '</span></h2>' +
+                '<div class="bet-giudizi">' + GIUDIZI.map(function (g) {
+                  var chi = g[0] > 0 ? nome1(c.a) : g[0] < 0 ? nome1(c.b) : '';
+                  return '<button type="button" class="btn bet-giudizio g' + (g[0] + 2) + (v0 === g[0] ? ' sel' : '') + '" data-t="' + l.t + '" data-v="' + g[0] + '">' +
+                    esc(g[1]) + (chi ? '<br><b>' + chi + '</b>' : '') + '</button>';
+                }).join('') + '</div></div>';
+            }).join('');
         } else if (p.tipo === 'p') {
           corpo = '<p class="bet-sezione">Pronostico</p><h2 class="bet-domanda">Chi vince il primo campionato?</h2>' +
             '<p class="muted small">Non conta nel rating: serve a scoprire il favorito del popolo. Puoi votare anche te stesso.</p>' +
@@ -242,8 +264,9 @@ window.Bet = (function () {
         });
         if (p.tipo === 'h') view.querySelectorAll('.bet-giudizio').forEach(function (b) {
           b.addEventListener('click', function () {
-            var v = Number(b.getAttribute('data-v'));
-            salva(RanchAPI.betSalvaH2h(ctx.k, p.c.a.id, p.c.b.id, v), function () { h2h[p.c.a.id + '|' + p.c.b.id] = v; });
+            var v = Number(b.getAttribute('data-v')), t = b.getAttribute('data-t');
+            salva(RanchAPI.betSalvaH2h(ctx.k, p.c.a.id, p.c.b.id, t, v), function () { h2h[chiave(p.c, t)] = v; },
+              function () { return !fatto(p); });   // resta sulla coppia finché non hai risposto a entrambi i livelli
           });
         });
         if (p.tipo === 'p') view.querySelectorAll('.bet-scelta').forEach(function (b) {

@@ -929,3 +929,6 @@ body.no-scroll { overflow: hidden; }
 .bet-adm-soci li { gap: 10px; padding: 6px 0; font-size: 14px; }
 .bet-adm-soci li span:nth-child(2) { flex: 1; }
 .riquadro .riga-btn { margin-top: 12px; }
+.bet-livello { margin-top: 14px; }
+.bet-domanda-liv { font-size: 16px; margin: 0 0 8px; }
+.bet-domanda-liv .muted { font-weight: 400; display: block; }

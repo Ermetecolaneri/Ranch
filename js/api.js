@@ -864,7 +864,7 @@
     betVisibile: function (k) { return rpc('bet_visibile', { p_k: k || null }); },
     betQuestionario: function (k) { return rpc('bet_questionario', { p_k: k }).then(fotoSoci); },
     betSalvaDiretta: function (k, domanda, valore) { return rpc('bet_salva_diretta', { p_k: k, p_domanda: domanda, p_valore: valore }); },
-    betSalvaH2h: function (k, a, b, valore) { return rpc('bet_salva_h2h', { p_k: k, p_a: a, p_b: b, p_valore: valore }); },
+    betSalvaH2h: function (k, a, b, tipo, valore) { return rpc('bet_salva_h2h', { p_k: k, p_a: a, p_b: b, p_tipo: tipo, p_valore: valore }); },
     betSalvaPronostico: function (k, id) { return rpc('bet_salva_pronostico', { p_k: k, p_socio: id }); },
     betInvia: function (k) { return rpc('bet_invia', { p_k: k }); },
     betGriglia: function (k) { return rpc('bet_griglia', { p_k: k || null }).then(fotoSoci); },
