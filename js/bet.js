@@ -81,8 +81,6 @@ window.Bet = (function () {
     var soci = conQuote(g.soci), mioId = ctx.me && ctx.me.id;
     var popolo = soci.slice().sort(function (a, b) { return b.voti - a.voti; })[0];
     var su = soci.slice().sort(function (a, b) { return b.delta - a.delta; })[0];
-    var reGiro = soci.filter(function (s) { return s.giro != null; }).sort(function (a, b) { return b.giro - a.giro; })[0];
-    var rePasso = soci.filter(function (s) { return s.passo != null; }).sort(function (a, b) { return b.passo - a.passo; })[0];
     var ego = soci.filter(function (s) { return s.auto != null; }).sort(function (a, b) { return (b.auto - b.gruppo) - (a.auto - a.gruppo); })[0];
     el.innerHTML =
       (g.anteprima ? '<p class="bet-anteprima small">Anteprima calcolata sulle risposte di ora: gli altri la vedranno solo alla chiusura.</p>' : '') +
@@ -90,8 +88,6 @@ window.Bet = (function () {
         kpi('🏆 Favorito', soci[0], 'quota ' + num(soci[0].quota, 2)) +
         (popolo && popolo.voti ? kpi('📣 Favorito del popolo', popolo, popolo.voti + (popolo.voti === 1 ? ' voto' : ' voti')) : '') +
         (su && su.delta > 0 ? kpi('📈 In crescita', su, '+' + num(su.delta)) : '') +
-        (reGiro ? kpi('⚡ Re del tempo secco', reGiro, num(reGiro.giro)) : '') +
-        (rePasso ? kpi('🏁 Re del passo gara', rePasso, num(rePasso.passo)) : '') +
         (ego ? kpi('🦚 Più ego', ego, (ego.auto - ego.gruppo >= 0 ? '+' : '') + num(ego.auto - ego.gruppo)) : '') +
       '</div>' +
       '<div class="bet-tabella">' +
@@ -102,7 +98,7 @@ window.Bet = (function () {
             '<span class="pos-n">' + (i + 1) + '</span>' + UI.avatar(s, 32) +
             '<span class="bet-nome">' + esc(s.nome) + (i === 0 ? ' 👑' : '') +
               '<span class="sotto-voce">' + (d > 0 ? '<span class="pos">▲ ' + d + '</span>' : d < 0 ? '<span class="neg">▼ ' + (-d) + '</span>' : '= ') +
-              ' · ' + Math.round(s.p * 100) + '%' + specialista(s) + '</span></span>' +
+              ' · ' + Math.round(s.p * 100) + '%' + '</span></span>' +
             '<span class="n"><b>' + num(s.rating) + '</b></span>' +
             '<span class="n">' + num(s.quota, 2) + '</span>' +
             '<span class="n">' + linea(s.storico) + '</span></button>';
@@ -117,12 +113,6 @@ window.Bet = (function () {
     });
   }
 
-  // chi rende di più sul giro secco o sul passo gara (differenza di almeno 30 punti)
-  function specialista(s) {
-    if (s.giro == null || s.passo == null) return '';
-    var d = s.giro - s.passo;
-    return d >= 30 ? ' · ⚡ da giro secco' : d <= -30 ? ' · 🏁 da passo gara' : '';
-  }
   function kpi(etichetta, s, sotto) {
     return '<div class="metrica bet-kpi"><span>' + etichetta + '</span><strong>' + UI.avatar(s, 24) + ' ' + nome1(s) + '</strong>' +
       '<span class="muted small">' + sotto + '</span></div>';
@@ -150,8 +140,6 @@ window.Bet = (function () {
       '<div class="kpi-griglia">' +
         '<div class="metrica"><span>Rating</span><strong>' + num(s.rating) + '</strong></div>' +
         '<div class="metrica"><span>Quota titolo</span><strong>' + num(s.quota, 2) + '</strong><span class="muted small">' + Math.round(s.p * 100) + '% di vincere</span></div>' +
-        (s.giro != null ? '<div class="metrica"><span>⚡ Tempo secco</span><strong>' + num(s.giro) + '</strong></div>' : '') +
-        (s.passo != null ? '<div class="metrica"><span>🏁 Passo gara</span><strong>' + num(s.passo) + '</strong></div>' : '') +
         (s.gruppo != null ? '<div class="metrica"><span>Voto del gruppo</span><strong>' + num(s.gruppo) + '</strong></div>' : '') +
         (s.auto != null ? '<div class="metrica"><span>Autostima</span><strong>' + num(s.auto) + '</strong></div>' : '') +
         (egoV != null ? '<div class="metrica"><span>Indice ego</span><strong>' + (egoV >= 0 ? '+' : '') + num(egoV) + '</strong><span class="muted small">' +
