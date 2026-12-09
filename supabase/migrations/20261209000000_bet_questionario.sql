@@ -213,7 +213,7 @@ language sql stable set search_path = public as $$
           where d.valore is not null and d.socio_id in (select id from validi) group by 1),
   media as (select avg(sc) as m from dir),
   base as (
-    select att.id, 1000 + 400 / ln(10) * gr.r as g,
+    select att.id, 1000 + 400 / ln(10::numeric) * gr.r as g,
            case when dir.sc is null then null else 1000 + 400 * (dir.sc - (select m from media)) end as au
     from att join gr on gr.id = att.id left join dir on dir.socio_id = att.id)
   select id, round(g, 1), round(au, 1), round(case when au is null then g else 0.7 * g + 0.3 * au end, 1) from base

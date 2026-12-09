@@ -288,13 +288,23 @@ window.Bet = (function () {
         (test && a.stato === 'chiuso' ? '<button type="button" class="btn" data-az="riapri">Riapri</button>' : '') +
         (test ? '<button type="button" class="btn" data-az="azzera">Azzera il test</button>' : '') +
         (test ? '<button type="button" class="btn" data-az="pubblica">Pubblica a tutti…</button>' : '') +
-      '</div>';
+        '<button type="button" class="btn bet-prova">🔔 Prova la notifica</button>' +
+      '</div>' +
+      '<p class="muted small">Gli avvisi arrivano solo come notifica dell’app: all’apertura, 2 giorni prima della scadenza a chi manca, ' +
+        'a te quando hanno inviato tutti, e a tutti quando escono le quote.</p>';
+    el.querySelector('.bet-prova').addEventListener('click', function (e) {
+      var b = e.currentTarget; b.disabled = true;
+      RanchAPI.betProvaNotifica(ctx.k).then(function (r) {
+        UI.toast('Notifica in arrivo entro un minuto su ' + r.dispositivi + (r.dispositivi === 1 ? ' dispositivo' : ' dispositivi'));
+      }).catch(function (er) { UI.toast(er && er.utente ? er.message : 'Invio non riuscito.'); })
+        .then(function () { b.disabled = false; });
+    });
     var TESTI = {
       simula: ['Simula le risposte', 'Riempio il questionario degli altri soci con risposte inventate (ma coerenti) e li segno come inviati. Le tue risposte non vengono toccate.', 'Simula'],
       chiudi: ['Chiudi e calcola', 'Calcolo i rating di partenza con le risposte ' + (test ? 'salvate' : 'inviate') + ' e li scrivo come primo punto dello storico. Il questionario si chiude.', 'Chiudi'],
       riapri: ['Riapri il questionario', 'Tolgo i rating calcolati e riapro il questionario tenendo le risposte.', 'Riapri'],
       azzera: ['Azzera il test', 'Cancello tutte le risposte e i rating di prova, anche le tue.', 'Azzera'],
-      pubblica: ['Pubblica a tutti', 'Cancello tutti i dati di prova, la scheda Bet diventa visibile a tutti i soci e il questionario resta aperto per 7 giorni. Non si torna indietro.', 'Pubblica']
+      pubblica: ['Pubblica a tutti', 'Cancello tutti i dati di prova, la scheda Bet diventa visibile a tutti i soci il questionario resta aperto per 7 giorni e a tutti arriva la notifica dell’app. Non si torna indietro.', 'Pubblica']
     };
     el.querySelectorAll('[data-az]').forEach(function (b) {
       b.addEventListener('click', function () {

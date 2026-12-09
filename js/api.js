@@ -869,6 +869,7 @@
     betInvia: function (k) { return rpc('bet_invia', { p_k: k }); },
     betGriglia: function (k) { return rpc('bet_griglia', { p_k: k || null }).then(fotoSoci); },
     betAdmin: function (k) { return rpc('bet_admin', { p_k: k }).then(fotoSoci); },
+    betProvaNotifica: function (k) { return rpc('bet_prova_notifica', { p_k: k }); },
     betAdminAzione: function (k, azione, giorni) { return rpc('bet_admin_azione', { p_k: k, p_azione: azione, p_giorni: giorni || 7 }).then(fotoSoci); }
   };
 

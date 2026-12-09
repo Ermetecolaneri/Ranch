@@ -40,3 +40,9 @@ Con `SUPABASE_URL` vuoto l'app usa dati inventati: `python3 -m http.server` e ap
 Dal Table Editor di Supabase, tabella `soci`: aggiungi una riga con `nome` e `data_ingresso`;
 `id` e `codice` si generano da soli. Il link personale è `INDIRIZZO_SITO/?k=<codice>`.
 Per invalidare un link: sostituisci il `codice` con un valore nuovo, o metti `attivo = false`.
+
+## Ranch Bet
+
+`js/bet.js` + migrazioni `20261209*_bet_*.sql`. Questionario iniziale (domande dirette, testa a testa, pronostico) →
+rating stile Elo e quote senza banco. In fase `test` la scheda Bet la vede e la usa solo l'admin; "Pubblica a tutti"
+cancella i dati di prova e la apre a tutti. Avvisi solo con le notifiche push dell'app.
