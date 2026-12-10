@@ -874,7 +874,7 @@
     betScomHome: function (k) {
       return rpc('bet_scom_home', { p_k: k }).then(function (d) {
         d.classifica.forEach(conFoto);
-        d.eventi.forEach(function (e) { (e.piloti || []).forEach(conFoto); e.scommesse.forEach(function (sc) { conFoto(sc.proponente); conFoto(sc.accettante); }); });
+        d.eventi.forEach(function (e) { (e.piloti || []).forEach(conFoto); e.scommesse.forEach(function (sc) { conFoto(sc.proponente); conFoto(sc.accettante); (sc.commenti || []).forEach(function (c) { conFoto(c.autore); }); }); });
         return d;
       });
     },
@@ -884,6 +884,7 @@
                                   p_lato: d.lato, p_quota: d.quota, p_posta: d.posta });
     },
     betAccetta: function (k, id) { return rpc('bet_accetta', { p_k: k, p_id: id }); },
+    betCommenta: function (k, id, testo) { return rpc('bet_commenta', { p_k: k, p_id: id, p_testo: testo }).then(function (c) { conFoto(c.autore); return c; }); },
     betRitira: function (k, id) { return rpc('bet_ritira', { p_k: k, p_id: id }); },
     betRiscatta: function (k, id) { return rpc('bet_riscatta', { p_k: k, p_premio: id }); },
     betEventoCrea: function (k, titolo, data, piloti) { return rpc('bet_evento_crea', { p_k: k, p_titolo: titolo, p_data: data || null, p_piloti: piloti }); },

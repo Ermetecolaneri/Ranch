@@ -999,3 +999,16 @@ body.no-scroll { overflow: hidden; }
   .neon-scorre b { animation: none; color: var(--accent); }
 }
 .bet-modal .azioni { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); background: var(--card); margin: 12px -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+/* Ranch Bet: ogni scommessa nel suo riquadro, con la chat */
+.bet-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin: 0 0 10px; background: var(--card); }
+.bet-card-abbinata { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.bet-card-vinta, .bet-card-annullata, .bet-card-scaduta { background: var(--bg); }
+.bet-card .bet-proposta, .bet-card .bet-sfida { border-top: none; padding: 0; }
+.bet-card .bet-proposta.mia, .bet-card .bet-sfida.mia { box-shadow: none; padding-left: 0; }
+.bet-chat { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 8px; }
+.bet-chat ul { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.bet-chat li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.35; }
+.bet-chat li .muted { font-size: 11px; }
+.bet-chat-form { display: flex; gap: 6px; }
+.bet-chat-form input { flex: 1; min-width: 0; min-height: 36px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; font-size: 15px; background: var(--bg); color: var(--ink); }
+.bet-chat-form .btn { min-height: 36px; padding: 0 12px; }

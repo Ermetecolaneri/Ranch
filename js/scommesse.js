@@ -65,11 +65,29 @@ window.BetScommesse = (function () {
           var sc = trova(d, b.getAttribute('data-accetta'));
           conferma('Accetta la scommessa',
             '<p class="bet-frase">«' + esc(sc.fraseContro) + '»</p>' + riepilogo(sc.contro, sc.totale, 'Rischi') +
-            '<p class="muted small">Sfidi ' + esc(sc.proponente.nome) + ', che punta ' + sc.posta + ' su «' + esc(sc.frase) + '».</p>',
-            'Accetta', function () {
-              RanchAPI.betAccetta(ctx.k, sc.id).then(function () { UI.toast('Scommessa accettata'); ricarica(); })
+            '<p class="muted small">Sfidi ' + esc(sc.proponente.nome) + ', che punta ' + sc.posta + ' su «' + esc(sc.frase) + '».</p>' +
+            '<label class="campo">Commento (facoltativo)<input type="text" maxlength="300" id="acc-msg" placeholder="Preparati a perdere…"></label>',
+            'Accetta', function (w) {
+              var msg = w.querySelector('#acc-msg').value.trim();
+              RanchAPI.betAccetta(ctx.k, sc.id).then(function () {
+                return msg ? RanchAPI.betCommenta(ctx.k, sc.id, msg).catch(function () {}) : null;
+              }).then(function () { UI.toast('Scommessa accettata'); ricarica(); })
                 .catch(function (er) { UI.toast(er && er.utente ? er.message : 'Non riuscito.'); });
             });
+        });
+      });
+      el.querySelectorAll('.bet-chat-form').forEach(function (f) {
+        f.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var inp = f.querySelector('input'), btn = f.querySelector('button'), t = inp.value.trim();
+          if (!t) return;
+          var id = f.parentNode.getAttribute('data-chat');
+          btn.disabled = true;
+          RanchAPI.betCommenta(ctx.k, id, t).then(function (c) {
+            f.parentNode.querySelector('ul').insertAdjacentHTML('beforeend', rigaCommento(c));
+            inp.value = '';
+          }).catch(function (er) { UI.toast(er && er.utente ? er.message : 'Commento non inviato.'); })
+            .then(function () { btn.disabled = false; });
         });
       });
       el.querySelectorAll('[data-ritira]').forEach(function (b) {
@@ -108,11 +126,26 @@ window.BetScommesse = (function () {
           '<span>' + nome1(p) + (p.giroVeloce ? ' ⏱️' : '') + '</span></span>';
       }).join('') + '</div>' +
       (finita && giro ? '<p class="muted small">⏱️ Giro più veloce: ' + esc(giro.nome) + '</p>' : '') +
-      (proposte.length ? '<h3 class="bet-h3">Da accettare</h3>' + proposte.map(function (s) { return rigaProposta(s, io, aperta); }).join('') : '') +
-      (abbinate.length ? '<h3 class="bet-h3">In gioco</h3>' + abbinate.map(function (s) { return rigaSfida(s, io); }).join('') : '') +
-      (chiuse.length ? '<h3 class="bet-h3">Risultati</h3>' + chiuse.map(function (s) { return rigaSfida(s, io); }).join('') : '') +
+      (proposte.length ? '<h3 class="bet-h3">Da accettare</h3>' + proposte.map(function (s) { return carta(s, rigaProposta(s, io, aperta)); }).join('') : '') +
+      (abbinate.length ? '<h3 class="bet-h3">In gioco</h3>' + abbinate.map(function (s) { return carta(s, rigaSfida(s, io)); }).join('') : '') +
+      (chiuse.length ? '<h3 class="bet-h3">Risultati</h3>' + chiuse.map(function (s) { return carta(s, rigaSfida(s, io)); }).join('') : '') +
       (aperta && !e.scommesse.length ? '<p class="muted small">Ancora nessuna scommessa: lancia tu la prima sfida.</p>' : '') +
     '</section>';
+  }
+
+  // ogni scommessa ha il suo riquadro, con la chat sempre visibile sotto
+  function carta(s, corpo) {
+    return '<article class="bet-card bet-card-' + s.stato + '">' + corpo +
+      '<div class="bet-chat" data-chat="' + s.id + '"><ul>' + (s.commenti || []).map(rigaCommento).join('') + '</ul>' +
+      '<form class="bet-chat-form"><input type="text" maxlength="300" placeholder="Scrivi un commento…" aria-label="Commento">' +
+      '<button type="submit" class="btn">Invia</button></form></div></article>';
+  }
+  function quando(iso) {
+    var d = new Date(iso), oggi = new Date();
+    return d.toDateString() === oggi.toDateString() ? d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : UI.data(iso);
+  }
+  function rigaCommento(c) {
+    return '<li>' + UI.avatar(c.autore, 22) + '<span><b>' + nome1(c.autore) + '</b> ' + esc(c.testo) + ' <span class="muted">' + quando(c.data) + '</span></span></li>';
   }
 
   function rigaProposta(s, io, aperta) {
@@ -179,7 +212,9 @@ window.BetScommesse = (function () {
           '<div class="due"><label class="campo">Quota<input type="text" inputmode="decimal" autocomplete="off" id="bq" value="' + esc(String(st.quota || '').replace('.', ',')) + '"></label>' +
           '<label class="campo">Coin da puntare<input type="text" inputmode="numeric" autocomplete="off" id="bp" value="' + esc(String(st.posta || '')) + '"></label></div>' +
           '<p class="muted small">Quota suggerita dai rating (provvisori finché il questionario è aperto): ' + quota(quotaRif(piloti, st.mercato, a, b, st.lato)) + ' · ne hai ' + saldo.toLocaleString('it-IT') + ' 🪙</p>' +
-          '<div id="brie"></div><p class="errore" id="berr"></p>' : '') +
+          '<div id="brie"></div>' +
+          '<label class="campo">Commento (facoltativo)<input type="text" maxlength="300" id="bmsg" placeholder="Chi ha il coraggio?" value="' + esc(st.msg || '') + '"></label>' +
+          '<p class="errore" id="berr"></p>' : '') +
         '<div class="azioni"><button type="button" class="btn" data-x>Annulla</button>' +
           (ok ? '<button type="button" class="btn primario" id="bok"' + (vieta ? ' disabled' : '') + '>Proponi</button>' : '') + '</div></div>';
 
@@ -201,6 +236,7 @@ window.BetScommesse = (function () {
       }
       if (bq) bq.addEventListener('input', function () { st.quota = bq.value; st.quotaToccata = true; w.querySelector('#berr').textContent = ''; rie(); });
       if (bp) bp.addEventListener('input', function () { st.posta = bp.value; w.querySelector('#berr').textContent = ''; rie(); });
+      var bm = w.querySelector('#bmsg'); if (bm) bm.addEventListener('input', function () { st.msg = bm.value; });
       rie();
       var bok = w.querySelector('#bok');
       if (bok) bok.addEventListener('click', function () {
@@ -212,6 +248,10 @@ window.BetScommesse = (function () {
         bok.disabled = true;
         RanchAPI.betProponi(ctx.k, { evento: e.id, mercato: st.mercato, soggetto: st.a, avversario: st.mercato === 'h2h' ? st.b : null,
                                      lato: st.lato, quota: qq, posta: pp })
+          .then(function (r) {
+            var msg = (st.msg || '').trim();
+            return msg ? RanchAPI.betCommenta(ctx.k, r.scommessa.id, msg).catch(function () {}) : null;
+          })
           .then(function () { w.remove(); UI.toast('Proposta pubblicata: aspetta uno sfidante'); ricarica(); })
           .catch(function (er) { bok.disabled = false; err.textContent = er && er.utente ? er.message : 'Non riuscito. Riprova.'; });
       });
@@ -384,7 +424,7 @@ window.BetScommesse = (function () {
       '<div class="azioni"><button type="button" class="btn" data-x>Annulla</button><button type="button" class="btn primario" data-si>' + esc(etichetta) + '</button></div></div>';
     document.body.appendChild(w);
     w.addEventListener('click', function (ev) { if (ev.target === w || ev.target.hasAttribute('data-x')) w.remove(); });
-    w.querySelector('[data-si]').addEventListener('click', function () { w.remove(); si(); });
+    w.querySelector('[data-si]').addEventListener('click', function () { si(w); w.remove(); });
   }
 
   return { mostra: mostra, premi: premi };
