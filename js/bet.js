@@ -35,6 +35,20 @@ window.Bet = (function () {
     if (!ctx.k || !ctx.me) { view.innerHTML = '<p class="muted pad">Apri l’app dal tuo link personale per usare Ranch Bet.</p>'; return; }
     if (sub === 'questionario') return questionario(view, ctx);
     view.innerHTML = UI.caricamento();
+    RanchAPI.betScommesseVisibile(ctx.k).catch(function () { return false; }).then(function (vis) {
+      var tab = vis && (sub === 'scommesse' || sub === 'premi') ? sub : 'griglia';
+      var nav = vis ? '<nav class="sottoschede">' + [['griglia', 'Griglia'], ['scommesse', 'Scommesse'], ['premi', 'Premi']].map(function (t) {
+        return '<a href="#/bet/' + t[0] + '"' + (t[0] === tab ? ' class="attiva" aria-current="page"' : '') + '>' + t[1] + '</a>';
+      }).join('') + '</nav>' : '';
+      if (tab === 'griglia') return paginaGriglia(view, ctx, nav);
+      view.innerHTML = '<div class="bet-testa"><h1>Ranch Bet</h1></div>' + nav + '<div id="bet-corpo"></div>';
+      var corpo = view.querySelector('#bet-corpo');
+      if (tab === 'scommesse') BetScommesse.mostra(corpo, ctx, function () { mostra(view, 'scommesse', ctx); });
+      else BetScommesse.premi(corpo, ctx);
+    });
+  }
+
+  function paginaGriglia(view, ctx, nav) {
     Promise.all([
       RanchAPI.betGriglia(ctx.k),
       RanchAPI.betQuestionario(ctx.k).catch(function () { return null; })
@@ -42,7 +56,7 @@ window.Bet = (function () {
       var g = r[0], q = r[1];
       view.innerHTML =
         '<div class="bet-testa"><h1>Ranch Bet</h1>' +
-          (g.fase === 'test' ? '<span class="badge bet-test">Test · visibile solo ai tester</span>' : '') + '</div>' +
+          (g.fase === 'test' ? '<span class="badge bet-test">Test · visibile solo ai tester</span>' : '') + '</div>' + nav +
         boxQuestionario(q) +
         '<section id="bet-griglia"></section>' +
         (ctx.me.admin ? '<section class="riquadro" id="bet-admin"></section>' : '');

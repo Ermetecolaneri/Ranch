@@ -870,6 +870,27 @@
     betGriglia: function (k) { return rpc('bet_griglia', { p_k: k || null }).then(fotoSoci); },
     betAdmin: function (k) { return rpc('bet_admin', { p_k: k }).then(fotoSoci); },
     betProvaNotifica: function (k) { return rpc('bet_prova_notifica', { p_k: k }); },
+    betScommesseVisibile: function (k) { return rpc('bet_scommesse_visibile', { p_k: k || null }); },
+    betScomHome: function (k) {
+      return rpc('bet_scom_home', { p_k: k }).then(function (d) {
+        d.classifica.forEach(conFoto);
+        d.eventi.forEach(function (e) { (e.piloti || []).forEach(conFoto); e.scommesse.forEach(function (sc) { conFoto(sc.proponente); conFoto(sc.accettante); }); });
+        return d;
+      });
+    },
+    betPremiHome: function (k) { return rpc('bet_premi_home', { p_k: k }).then(function (d) { d.riscatti.forEach(function (r) { conFoto(r.socio); }); return d; }); },
+    betProponi: function (k, d) {
+      return rpc('bet_proponi', { p_k: k, p_evento: d.evento, p_mercato: d.mercato, p_soggetto: d.soggetto, p_avversario: d.avversario || null,
+                                  p_lato: d.lato, p_quota: d.quota, p_posta: d.posta });
+    },
+    betAccetta: function (k, id) { return rpc('bet_accetta', { p_k: k, p_id: id }); },
+    betRitira: function (k, id) { return rpc('bet_ritira', { p_k: k, p_id: id }); },
+    betRiscatta: function (k, id) { return rpc('bet_riscatta', { p_k: k, p_premio: id }); },
+    betEventoCrea: function (k, titolo, data, piloti) { return rpc('bet_evento_crea', { p_k: k, p_titolo: titolo, p_data: data || null, p_piloti: piloti }); },
+    betEventoAzione: function (k, id, azione) { return rpc('bet_evento_azione', { p_k: k, p_id: id, p_azione: azione }); },
+    betEventoRisultato: function (k, id, ordine, giro) { return rpc('bet_evento_risultato', { p_k: k, p_id: id, p_ordine: ordine, p_giro: giro || null }); },
+    betAdminConsegna: function (k, id) { return rpc('bet_admin_consegna', { p_k: k, p_id: id }); },
+    betScommesseFase: function (k, azione) { return rpc('bet_scommesse_fase', { p_k: k, p_azione: azione }); },
     betAdminAzione: function (k, azione, giorni) { return rpc('bet_admin_azione', { p_k: k, p_azione: azione, p_giorni: giorni || 7 }).then(fotoSoci); }
   };
 
