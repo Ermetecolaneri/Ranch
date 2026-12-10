@@ -1025,3 +1025,11 @@ body.no-scroll { overflow: hidden; }
 .bet-conto details summary { cursor: pointer; color: var(--muted); margin-top: 8px; }
 .bet-chat-form input { font-size: 16px; }
 .bet-conto-numeri strong .coin { font-size: inherit; color: var(--ink); }
+/* Profilo: app, notifiche e Telegram dietro i tre puntini una volta configurati */
+.scheda-mia { position: relative; }
+.btn-altro { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.btn-altro:hover { border-color: var(--muted); }
+.profilo-avvisi .telegram-box.on { display: none; }
+.installa-box.on .tg-testo b::before { content: '✓ '; color: var(--pos); }
+.modal .installa-box, .modal .telegram-box { margin: 10px 0 0; }

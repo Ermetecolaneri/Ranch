@@ -76,7 +76,8 @@ window.Soci = (function () {
       var mia = ctx.me && ctx.me.id === s.id;
       view.innerHTML =
         '<a class="indietro" href="#/soci">← Tutti i soci</a>' +
-        '<section class="scheda">' +
+        '<section class="scheda' + (mia ? ' scheda-mia' : '') + '">' +
+          (mia ? '<button type="button" class="btn-altro" id="altro" aria-label="Impostazioni: app, notifiche e Telegram">⋯</button>' : '') +
           '<div class="testata">' +
             '<div class="foto-wrap">' + UI.avatar(s, 88) + UI.numero(s, 64) + '</div>' +
             '<div class="dati">' +
@@ -88,12 +89,9 @@ window.Soci = (function () {
           (mia ? '<button type="button" class="btn" id="modifica">Modifica profilo' +
             (!(s.foto && s.numeroGara && s.bio) ? ' ' + UI.premio('profilo_completo') : '') + '</button>' +
             (!(s.foto && s.numeroGara && s.bio) && UI.premioPunti('profilo_completo') > 0 ? '<p class="muted small">Completa foto, numero e bio per guadagnare i Joint.</p>' : '') : '') +
-          (mia && window.RanchInstalla && !window.RanchInstalla.standalone ?
-            '<div class="installa-box"><span class="tg-ico"><img src="img/icone/icona-192.png" alt="" width="36" height="36"></span>' +
-            '<span class="tg-testo"><b>Installa l\'app</b><small>Icona sulla Home, a schermo intero</small></span>' +
-            '<button type="button" class="btn primario piccolo" id="installa">Installa</button></div>' : '') +
-          (mia ? '<div class="telegram-box push-box" id="push-box"></div>' : '') +
-          (mia ? '<div class="telegram-box" id="telegram-box"></div>' : '') +
+          // finché non sono configurati restano qui; una volta attivi si gestiscono dai tre puntini
+          (mia ? '<div class="profilo-avvisi">' + boxInstalla() +
+            '<div class="telegram-box push-box" id="push-box"></div><div class="telegram-box" id="telegram-box"></div></div>' : '') +
           '<div class="metriche">' +
             '<div class="metrica"><span>Credito disponibile</span><strong>' + UI.euro(s.credito) + '</strong></div>' +
             '<div class="metrica"><span>Totale investito</span><strong>' + UI.euro(s.investito) + '</strong></div>' +
@@ -149,12 +147,44 @@ window.Soci = (function () {
       if (mia) boxTelegram(view.querySelector('#telegram-box'), ctx);
       var bi = view.querySelector('#installa');
       if (bi) bi.addEventListener('click', istruzioniInstalla);
+      var alt = view.querySelector('#altro');
+      if (alt) alt.addEventListener('click', function () {
+        menuImpostazioni(ctx, function () {
+          boxPush(view.querySelector('#push-box'), ctx);
+          boxTelegram(view.querySelector('#telegram-box'), ctx);
+        });
+      });
       if (mia) {
         view.querySelector('#modifica').addEventListener('click', function () {
           modificaProfilo(s, ctx, function () { scheda(view, id, ctx); });
         });
       }
     }).catch(function (e) { view.innerHTML = UI.errore(e); });
+  }
+
+  function boxInstalla() {
+    if (!(window.RanchInstalla && !window.RanchInstalla.standalone)) return '';
+    return '<div class="installa-box"><span class="tg-ico"><img src="img/icone/icona-192.png" alt="" width="36" height="36"></span>' +
+      '<span class="tg-testo"><b>Installa l\'app</b><small>Icona sulla Home, a schermo intero</small></span>' +
+      '<button type="button" class="btn primario piccolo" id="installa">Installa</button></div>';
+  }
+
+  // menu dei tre puntini: app, notifiche e Telegram sempre gestibili da qui
+  function menuImpostazioni(ctx, allaChiusura) {
+    var w = document.createElement('div');
+    w.className = 'modal-bg';
+    var installata = window.RanchInstalla && window.RanchInstalla.standalone;
+    w.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-label="Impostazioni"><h2>Impostazioni</h2>' +
+      (installata ? '<div class="installa-box on"><span class="tg-ico"><img src="img/icone/icona-192.png" alt="" width="36" height="36"></span>' +
+        '<span class="tg-testo"><b>App installata</b><small>Stai usando l\'app dalla Home</small></span></div>' : boxInstalla()) +
+      '<div class="telegram-box push-box" id="m-push"></div><div class="telegram-box" id="m-tg"></div>' +
+      '<div class="azioni"><button type="button" class="btn" data-x>Chiudi</button></div></div>';
+    document.body.appendChild(w);
+    function chiudi() { w.remove(); if (allaChiusura) allaChiusura(); }
+    w.addEventListener('click', function (e) { if (e.target === w || e.target.hasAttribute('data-x')) chiudi(); });
+    var bi = w.querySelector('#installa'); if (bi) bi.addEventListener('click', istruzioniInstalla);
+    boxPush(w.querySelector('#m-push'), ctx);
+    boxTelegram(w.querySelector('#m-tg'), ctx);
   }
 
   // ---------- notifiche push sull'app ----------
