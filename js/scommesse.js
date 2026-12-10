@@ -27,6 +27,7 @@ window.BetScommesse = (function () {
     if (lato === 'no') p = 1 - p;
     return Math.max(1.01, Math.round(100 / Math.max(p, 0.001)) / 100);
   }
+  function numero(v) { return Number(String(v == null ? '' : v).trim().replace(',', '.')); }
   function contro(posta, q) { return Math.max(1, Math.round(posta * (q - 1))); }
 
   // ================================================================ pagina scommesse
@@ -158,7 +159,6 @@ window.BetScommesse = (function () {
       var a = pil(st.a), b = pil(st.b), ok = pronta();
       if (ok && !st.quotaToccata) st.quota = quotaRif(piloti, st.mercato, a, b, st.lato);
       var vieta = ok && controSe(io, st.mercato, st.a, st.b, st.lato);
-      var q = Number(st.quota) || 0, p = Math.floor(Number(st.posta) || 0), c = q > 1 ? contro(p, q) : 0;
       w.innerHTML = '<div class="modal bet-modal" role="dialog" aria-modal="true" aria-label="Nuova scommessa">' +
         '<h2>Nuova scommessa · ' + esc(e.titolo) + '</h2>' +
         '<div class="segmenti">' + Object.keys(MERCATI).map(function (m) {
@@ -176,11 +176,10 @@ window.BetScommesse = (function () {
           '<button type="button" class="chip' + (st.lato === 'no' ? ' sel' : '') + '" data-l="no">' + esc(frase(st.mercato, a, b, 'no')) + '</button></div>' : '') +
         (ok ? '<p class="bet-frase">Scommetti: «' + esc(frase(st.mercato, a, b, st.lato)) + '»</p>' +
           (vieta ? '<p class="errore">Non puoi scommettere contro te stesso.</p>' : '') +
-          '<div class="due"><label class="campo">Quota<input type="number" inputmode="decimal" step="0.05" min="1.01" id="bq" value="' + (st.quota || '') + '"></label>' +
-          '<label class="campo">Coin da puntare<input type="number" inputmode="numeric" step="10" min="1" max="' + saldo + '" id="bp" value="' + (st.posta || '') + '"></label></div>' +
+          '<div class="due"><label class="campo">Quota<input type="text" inputmode="decimal" autocomplete="off" id="bq" value="' + esc(String(st.quota || '').replace('.', ',')) + '"></label>' +
+          '<label class="campo">Coin da puntare<input type="text" inputmode="numeric" autocomplete="off" id="bp" value="' + esc(String(st.posta || '')) + '"></label></div>' +
           '<p class="muted small">Quota suggerita dai rating (provvisori finché il questionario è aperto): ' + quota(quotaRif(piloti, st.mercato, a, b, st.lato)) + ' · ne hai ' + saldo.toLocaleString('it-IT') + ' 🪙</p>' +
-          (q > 1 && p > 0 ? riepilogo(p, p + c) + '<p class="small muted">Chi accetta rischia <b>' + c + '</b> per vincere <b>' + (p + c) + '</b>.</p>' : '') +
-          '<p class="errore" id="berr"></p>' : '') +
+          '<div id="brie"></div><p class="errore" id="berr"></p>' : '') +
         '<div class="azioni"><button type="button" class="btn" data-x>Annulla</button>' +
           (ok ? '<button type="button" class="btn primario" id="bok"' + (vieta ? ' disabled' : '') + '>Proponi</button>' : '') + '</div></div>';
 
@@ -192,19 +191,21 @@ window.BetScommesse = (function () {
       w.querySelectorAll('[data-b]').forEach(function (x) { x.addEventListener('click', function () { st.b = x.getAttribute('data-b'); st.quotaToccata = false; disegna(); }); });
       w.querySelectorAll('[data-l]').forEach(function (x) { x.addEventListener('click', function () { st.lato = x.getAttribute('data-l'); st.quotaToccata = false; disegna(); }); });
       var bq = w.querySelector('#bq'), bp = w.querySelector('#bp');
-      function aggiorna(campo) {
-        if (campo === 'q') { st.quota = bq.value; st.quotaToccata = true; } else st.posta = bp.value;
-        var pos = (campo === 'q' ? bq : bp).selectionStart;
-        disegna();
-        var nuovo = w.querySelector(campo === 'q' ? '#bq' : '#bp');
-        nuovo.focus(); try { nuovo.setSelectionRange(pos, pos); } catch (er) { /* number input */ }
+      // aggiorna solo il riepilogo mentre si scrive (niente ridisegno: la tastiera resta aperta)
+      function rie() {
+        var box = w.querySelector('#brie'); if (!box) return;
+        var q = numero(st.quota), p = Math.floor(numero(st.posta));
+        if (!(q > 1) || !(p > 0)) { box.innerHTML = ''; return; }
+        var c = contro(p, q);
+        box.innerHTML = riepilogo(p, p + c) + '<p class="small muted">Chi accetta rischia <b>' + c + '</b> per vincere <b>' + (p + c) + '</b>.</p>';
       }
-      if (bq) bq.addEventListener('input', function () { aggiorna('q'); });
-      if (bp) bp.addEventListener('input', function () { aggiorna('p'); });
+      if (bq) bq.addEventListener('input', function () { st.quota = bq.value; st.quotaToccata = true; w.querySelector('#berr').textContent = ''; rie(); });
+      if (bp) bp.addEventListener('input', function () { st.posta = bp.value; w.querySelector('#berr').textContent = ''; rie(); });
+      rie();
       var bok = w.querySelector('#bok');
       if (bok) bok.addEventListener('click', function () {
         var err = w.querySelector('#berr');
-        var qq = Math.round(Number(String(st.quota).replace(',', '.')) * 100) / 100, pp = Math.floor(Number(st.posta));
+        var qq = Math.round(numero(st.quota) * 100) / 100, pp = Math.floor(numero(st.posta));
         if (!(qq >= 1.01)) { err.textContent = 'La quota deve essere almeno 1,01.'; return; }
         if (!(pp >= 1)) { err.textContent = 'Scegli quanti coin puntare.'; return; }
         if (pp > saldo) { err.textContent = 'Hai solo ' + saldo + ' coin.'; return; }
