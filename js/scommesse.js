@@ -178,7 +178,7 @@ window.BetScommesse = (function () {
           (vieta ? '<p class="errore">Non puoi scommettere contro te stesso.</p>' : '') +
           '<div class="due"><label class="campo">Quota<input type="number" inputmode="decimal" step="0.05" min="1.01" id="bq" value="' + (st.quota || '') + '"></label>' +
           '<label class="campo">Coin da puntare<input type="number" inputmode="numeric" step="10" min="1" max="' + saldo + '" id="bp" value="' + (st.posta || '') + '"></label></div>' +
-          '<p class="muted small">Quota suggerita dai rating: ' + quota(quotaRif(piloti, st.mercato, a, b, st.lato)) + ' · ne hai ' + saldo.toLocaleString('it-IT') + ' 🪙</p>' +
+          '<p class="muted small">Quota suggerita dai rating (provvisori finché il questionario è aperto): ' + quota(quotaRif(piloti, st.mercato, a, b, st.lato)) + ' · ne hai ' + saldo.toLocaleString('it-IT') + ' 🪙</p>' +
           (q > 1 && p > 0 ? riepilogo(p, p + c) + '<p class="small muted">Chi accetta rischia <b>' + c + '</b> per vincere <b>' + (p + c) + '</b>.</p>' : '') +
           '<p class="errore" id="berr"></p>' : '') +
         '<div class="azioni"><button type="button" class="btn" data-x>Annulla</button>' +
