@@ -874,6 +874,7 @@
     betScomHome: function (k) {
       return rpc('bet_scom_home', { p_k: k }).then(function (d) {
         d.classifica.forEach(conFoto);
+        (d.mie || []).forEach(function (m) { conFoto(m.sfidante); });
         d.eventi.forEach(function (e) { (e.piloti || []).forEach(conFoto); e.scommesse.forEach(function (sc) { conFoto(sc.proponente); conFoto(sc.accettante); (sc.commenti || []).forEach(function (c) { conFoto(c.autore); }); }); });
         return d;
       });

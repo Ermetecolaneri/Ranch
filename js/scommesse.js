@@ -39,7 +39,7 @@ window.BetScommesse = (function () {
       var passati = d.eventi.filter(function (e) { return e.stato === 'concluso' || e.stato === 'annullato'; });
       el.innerHTML =
         (d.fase === 'test' ? '<p class="bet-anteprima small">Scommesse in test: le vedete solo tu e i tester. I coin di prova verranno azzerati.</p>' : '') +
-        '<div class="bet-saldo"><span>Il tuo saldo</span><strong>' + coin(d.io.saldo) + '</strong><span class="muted small">+150 ogni mese · si scommette sempre in due, senza banco</span></div>' +
+        mioConto(d) +
         (aperti.length ? aperti.map(function (e) { return cardGara(e, io, ctx); }).join('')
                        : '<div class="vuoto"><p><b>Nessuna gara in programma</b></p><p class="muted small">Quando l’admin crea una gara, qui potrai proporre e accettare scommesse.</p></div>') +
         '<h2>Classifica coin</h2><ol class="bet-classifica">' + d.classifica.map(function (c, i) {
@@ -102,6 +102,36 @@ window.BetScommesse = (function () {
       if (ctx.me.admin) admin(el.querySelector('#scom-admin'), d, ctx, ricarica);
     }).catch(function (e) { el.innerHTML = UI.errore(e); });
   }
+  // riquadro "Il mio conto": saldo, coin in gioco, bilancio e tutte le mie scommesse
+  function mioConto(d) {
+    var io = d.classifica.filter(function (c) { return c.id === d.io.id; })[0] || {};
+    var mie = d.mie || [], inGioco = io.inGioco || 0;
+    var attesa = mie.filter(function (m) { return m.stato === 'aperta'; });
+    var gioco = mie.filter(function (m) { return m.stato === 'abbinata'; });
+    var fatte = mie.filter(function (m) { return m.esito; });
+    var vinte = fatte.filter(function (m) { return m.esito === 'vinta'; }), perse = fatte.filter(function (m) { return m.esito === 'persa'; });
+    var netto = vinte.reduce(function (t, m) { return t + m.totale - m.rischio; }, 0) - perse.reduce(function (t, m) { return t + m.rischio; }, 0);
+    function riga(m) {
+      var es = m.esito === 'vinta' ? '<span class="bet-esito vinta">+' + (m.totale - m.rischio) + '</span>'
+             : m.esito === 'persa' ? '<span class="bet-esito persa">−' + m.rischio + '</span>'
+             : m.esito === 'rimborsata' ? '<span class="bet-esito">rimborsata</span>' : '';
+      return '<li><span class="bet-mia-testo"><b>«' + esc(m.frase) + '»</b><span class="sotto-voce">' + esc(m.gara) +
+        (m.sfidante ? ' · contro ' + nome1(m.sfidante) : m.stato === 'aperta' ? ' · aspetta uno sfidante' : '') + '</span></span>' +
+        '<span class="bet-mia-soldi">' + (es || 'rischi <b>' + m.rischio + '</b><br>vinci <b>' + m.totale + '</b>') + '</span></li>';
+    }
+    return '<section class="bet-saldo bet-conto"><h2>Il mio conto</h2>' +
+      '<div class="bet-conto-numeri"><div><span>Disponibili</span><strong>' + coin(d.io.saldo) + '</strong></div>' +
+        '<div><span>In gioco</span><strong>' + coin(inGioco) + '</strong></div>' +
+        '<div><span>Totale</span><strong>' + coin(d.io.saldo + inGioco) + '</strong></div></div>' +
+      '<p class="small">Vinte <b>' + vinte.length + '</b> · perse <b>' + perse.length + '</b> · bilancio <b class="' + (netto > 0 ? 'pos' : netto < 0 ? 'neg' : '') + '">' +
+        (netto > 0 ? '+' : netto < 0 ? '−' : '') + Math.abs(netto).toLocaleString('it-IT') + '</b> coin</p>' +
+      (gioco.length ? '<h3 class="bet-h3">In gioco</h3><ul class="bet-mie">' + gioco.map(riga).join('') + '</ul>' : '') +
+      (attesa.length ? '<h3 class="bet-h3">In attesa di sfidante</h3><ul class="bet-mie">' + attesa.map(riga).join('') + '</ul>' : '') +
+      (fatte.length ? '<details><summary class="small">Concluse (' + fatte.length + ')</summary><ul class="bet-mie">' + fatte.map(riga).join('') + '</ul></details>' : '') +
+      (!mie.length ? '<p class="muted small">Non hai ancora scommesse: proponine una o accetta una sfida qui sotto.</p>' : '') +
+      '<p class="muted small">+150 coin ogni mese · si scommette sempre in due, senza banco</p></section>';
+  }
+
   function trova(d, id) {
     var r = null;
     d.eventi.forEach(function (e) { e.scommesse.forEach(function (s) { if (String(s.id) === String(id)) r = s; }); });
