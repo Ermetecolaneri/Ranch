@@ -976,3 +976,25 @@ body.no-scroll { overflow: hidden; }
 .bet-premio .coin { font-size: 18px; font-weight: 600; }
 .bet-premio .btn { margin-top: 4px; }
 .bet-riepilogo b .coin { font-size: 20px; color: var(--ink); }
+
+/* Tab "Bet": insegna luminosa che cambia colore e scorre verso sinistra */
+.tabs a.tab-neon { background: #141414; box-shadow: inset 0 0 0 1px #2a2a2a; }
+.tabs a.tab-neon.attiva { background: #000; box-shadow: inset 0 0 0 2px #ff7a00, 0 0 8px rgba(255,122,0,.45); }
+.neon-bet { display: inline-block; width: 4.6em; overflow: hidden; white-space: nowrap; vertical-align: middle;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.neon-scorre { display: inline-block; animation: bet-scorre 4.5s linear infinite; }
+.neon-scorre b { font-family: 'Racing Sans One', system-ui, sans-serif; font-style: italic; font-weight: 400; letter-spacing: .06em;
+  animation: bet-neon 2.4s ease-in-out infinite, bet-sfarfallio 7s steps(1) infinite; }
+.neon-scorre i { font-style: normal; font-size: .8em; margin: 0 .35em; }
+@keyframes bet-scorre { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes bet-neon {
+  0%, 100% { color: #ffd60a; text-shadow: 0 0 3px #ffd60a, 0 0 9px #ffb300; }
+  33%      { color: #ff7a00; text-shadow: 0 0 3px #ff7a00, 0 0 10px #ff4d00; }
+  66%      { color: #ff2e63; text-shadow: 0 0 3px #ff2e63, 0 0 10px #ff0040; }
+}
+@keyframes bet-sfarfallio { 0%, 91%, 94%, 97% { opacity: 1; } 92%, 95% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  .neon-scorre { animation: none; }
+  .neon-scorre b { animation: none; color: var(--accent); }
+}
