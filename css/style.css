@@ -998,3 +998,4 @@ body.no-scroll { overflow: hidden; }
   .neon-scorre { animation: none; }
   .neon-scorre b { animation: none; color: var(--accent); }
 }
+.bet-modal .azioni { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); background: var(--card); margin: 12px -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
