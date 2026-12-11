@@ -1033,3 +1033,5 @@ body.no-scroll { overflow: hidden; }
 .profilo-avvisi .telegram-box.on { display: none; }
 .installa-box.on .tg-testo b::before { content: '✓ '; color: var(--pos); }
 .modal .installa-box, .modal .telegram-box { margin: 10px 0 0; }
+
+.brand img { height: 42px; width: auto; display: block; margin: -8px 0; }

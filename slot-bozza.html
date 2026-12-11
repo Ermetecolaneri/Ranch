@@ -71,6 +71,8 @@
   .s-ranch span { font-family: 'Racing Sans One', sans-serif; font-style: italic; font-size: calc(var(--cella) * .17); letter-spacing: 0; padding: 0 .12em; white-space: nowrap;
     background: linear-gradient(100deg, #8a6200 0%, #ffe9a3 30%, #fff 38%, #ffd23f 46%, #a77800 70%, #ffe9a3 100%); background-size: 250% 100%;
     -webkit-background-clip: text; background-clip: text; color: transparent; animation: oro 2.2s linear infinite; filter: drop-shadow(0 1px 0 #3a2600); }
+  .s-ranch img { width: 92%; height: auto; filter: drop-shadow(0 0 6px rgba(255,204,51,.7)); animation: brilla 1.8s ease-in-out infinite alternate; }
+  @keyframes brilla { from { filter: drop-shadow(0 0 3px rgba(255,204,51,.5)); } to { filter: drop-shadow(0 0 10px rgba(255,214,10,1)); } }
   .s-ranch::before { content: '★'; position: absolute; top: 2px; left: 6px; font-size: 12px; color: #ffe58a; }
   .s-ranch::after { content: '★'; position: absolute; bottom: 2px; right: 6px; font-size: 12px; color: #ffe58a; }
   @keyframes oro { from { background-position: 150% 0; } to { background-position: -100% 0; } }
@@ -197,7 +199,7 @@
   var LINEE = [[[0,0],[1,0],[2,0]], [[0,1],[1,1],[2,1]], [[0,2],[1,2],[2,2]], [[0,0],[1,1],[2,2]], [[0,2],[1,1],[2,0]]];
 
   function html(k) {
-    if (k === 'ranch') return '<div class="s-ranch"><span>LuRanch</span></div>';
+    if (k === 'ranch') return '<div class="s-ranch"><img src="img/loghi/luranch.png" alt="LuRanch"></div>';
     if (k === 'moto') return '<img class="s-img" src="' + MOTO + '" alt="Valtinsu">';
     if (k === 'casco' || k === 'gomma') return '<img class="s-foto" src="img/slot/' + k + '.png" alt="' + k + '">';
     if (k === 'bandiera') return '<img src="img/slot/bandiera.svg" alt="bandiera">';
