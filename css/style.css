@@ -1035,3 +1035,7 @@ body.no-scroll { overflow: hidden; }
 .modal .installa-box, .modal .telegram-box { margin: 10px 0 0; }
 
 .brand img { height: 42px; width: auto; display: block; margin: -8px 0; }
+/* Lu Ranch Slot dentro la scheda Bet */
+.slot-frame { display: block; width: calc(100% + 24px); margin: 0 -12px; height: 1400px; border: 0; border-radius: 18px;
+  background: linear-gradient(#2a1846, #b8452a 38%, #ff9a3c 55%, #ffd07a 64%, #5b3a1e 64.2%, #3a2513); }
+.sottoschede a { white-space: nowrap; }

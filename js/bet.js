@@ -35,17 +35,38 @@ window.Bet = (function () {
     if (!ctx.k || !ctx.me) { view.innerHTML = '<p class="muted pad">Apri l’app dal tuo link personale per usare Ranch Bet.</p>'; return; }
     if (sub === 'questionario') return questionario(view, ctx);
     view.innerHTML = UI.caricamento();
-    RanchAPI.betScommesseVisibile(ctx.k).catch(function () { return false; }).then(function (vis) {
-      var tab = vis && (sub === 'scommesse' || sub === 'premi') ? sub : 'griglia';
-      var nav = vis ? '<nav class="sottoschede">' + [['griglia', 'Griglia'], ['scommesse', 'Scommesse'], ['premi', 'Premi']].map(function (t) {
+    Promise.all([
+      RanchAPI.betScommesseVisibile(ctx.k).catch(function () { return false; }),
+      RanchAPI.betSlotVisibile ? RanchAPI.betSlotVisibile(ctx.k).catch(function () { return false; }) : false
+    ]).then(function (v) {
+      var vis = v[0], slot = v[1];
+      var schede = [['griglia', 'Griglia']];
+      if (vis) schede.push(['scommesse', 'Scommesse'], ['premi', 'Premi']);
+      if (slot) schede.push(['slot', '🎰 Slot']);
+      var tab = schede.some(function (t) { return t[0] === sub; }) ? sub : 'griglia';
+      var nav = schede.length > 1 ? '<nav class="sottoschede">' + schede.map(function (t) {
         return '<a href="#/bet/' + t[0] + '"' + (t[0] === tab ? ' class="attiva" aria-current="page"' : '') + '>' + t[1] + '</a>';
       }).join('') + '</nav>' : '';
       if (tab === 'griglia') return paginaGriglia(view, ctx, nav);
       view.innerHTML = '<div class="bet-testa"><h1>Ranch Bet</h1></div>' + nav + '<div id="bet-corpo"></div>';
       var corpo = view.querySelector('#bet-corpo');
       if (tab === 'scommesse') BetScommesse.mostra(corpo, ctx, function () { mostra(view, 'scommesse', ctx); });
-      else BetScommesse.premi(corpo, ctx);
+      else if (tab === 'premi') BetScommesse.premi(corpo, ctx);
+      else slotMacchina(corpo, ctx);
     });
+  }
+
+  // la slot vive in una pagina a parte (grafica, animazioni e blocco dello zoom tutti suoi)
+  var altezzaSlot = null;
+  function slotMacchina(el, ctx) {
+    el.innerHTML = '<iframe class="slot-frame" title="Lu Ranch Slot" src="slot.html?v=58&k=' + encodeURIComponent(ctx.k) + '"></iframe>';
+    var fr = el.querySelector('iframe');
+    if (altezzaSlot) window.removeEventListener('message', altezzaSlot);
+    altezzaSlot = function (e) {
+      if (!e.data || e.source !== fr.contentWindow) return;
+      if (e.data.tipo === 'slot-altezza' && e.data.h) fr.style.height = Math.ceil(e.data.h) + 'px';
+    };
+    window.addEventListener('message', altezzaSlot);
   }
 
   function paginaGriglia(view, ctx, nav) {

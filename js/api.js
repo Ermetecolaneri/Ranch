@@ -871,6 +871,7 @@
     betGriglia: function (k) { return rpc('bet_griglia', { p_k: k || null }).then(fotoSoci); },
     betAdmin: function (k) { return rpc('bet_admin', { p_k: k }).then(fotoSoci); },
     betProvaNotifica: function (k) { return rpc('bet_prova_notifica', { p_k: k }); },
+    betSlotVisibile: function (k) { return rpc('bet_slot_visibile', { p_k: k || null }); },
     betScommesseVisibile: function (k) { return rpc('bet_scommesse_visibile', { p_k: k || null }); },
     betScomHome: function (k) {
       return rpc('bet_scom_home', { p_k: k }).then(function (d) {

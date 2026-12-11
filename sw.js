@@ -2,7 +2,7 @@
 //  * pagine: prima la rete, se non c'è la copia salvata
 //  * css/js/font/immagini dell'app: dalla copia salvata (hanno ?v= nel nome, quindi cambiano a ogni versione)
 //  * dati (Supabase): sempre dalla rete, mai salvati
-var CACHE = 'ranch-v57';
+var CACHE = 'ranch-v58';
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['./', 'index.html', 'manifest.webmanifest', 'img/icone/icona-192.png']); }));
@@ -18,6 +18,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;   // Supabase & co.: sempre rete
+  if (req.mode === 'navigate' && req.destination === 'iframe') return;   // la slot nel riquadro: sempre dalla rete
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(function (r) {
       var copia = r.clone(); caches.open(CACHE).then(function (c) { c.put('index.html', copia); });
