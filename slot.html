@@ -86,11 +86,16 @@
   .display span { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #a8936c; }
   .display b { font-family: 'Racing Sans One', sans-serif; font-weight: 400; font-size: 22px; color: #ffd60a; text-shadow: 0 0 6px #ff9d00; }
   .puntata { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-  .puntata button { width: 40px; height: 40px; border-radius: 50%; border: none; font-size: 22px; font-weight: 700; background: #333; color: #fff; }
-  .puntata .chip { flex: 1; display: flex; gap: 4px; justify-content: center; }
-  .puntata .chip i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700;
-    background: #2a2a2a; color: #777; box-shadow: inset 0 0 0 2px #444; }
-  .puntata .chip i.on { background: radial-gradient(#ffe58a, #e0a800); color: #3a2600; box-shadow: inset 0 0 0 2px #7a5600, 0 0 8px #ffb300; }
+  .puntata button { width: 34px; height: 34px; flex: none; border-radius: 50%; border: none; font-size: 22px; font-weight: 700; background: #333; color: #fff; }
+  .puntata .chip { flex: 1; display: flex; gap: 2px; justify-content: center; }
+  .puntata .chip i { position: relative; width: 28px; height: 30px; display: grid; place-items: center; font-style: normal; cursor: pointer; }
+  .puntata .chip i img { width: 27px; height: 27px; filter: grayscale(1) brightness(.9); opacity: .5; transition: filter .2s, opacity .2s, transform .2s; }
+  .puntata .chip i.on img { filter: drop-shadow(0 0 4px #7dff5a) drop-shadow(0 0 10px #3fd14a) saturate(1.3) brightness(1.15); opacity: 1; transform: scale(1.08);
+    animation: fogliaAccesa 1.6s ease-in-out infinite alternate; }
+  .puntata .chip i em { position: absolute; right: -2px; bottom: -2px; font-style: normal; font-size: 10px; font-weight: 800; color: #888; }
+  .puntata .chip i.on em { color: #b9ff9c; text-shadow: 0 0 4px #3fd14a; }
+  @keyframes fogliaAccesa { from { filter: drop-shadow(0 0 3px #7dff5a) drop-shadow(0 0 6px #3fd14a) saturate(1.3) brightness(1.1); }
+                            to { filter: drop-shadow(0 0 6px #b9ff9c) drop-shadow(0 0 14px #3fd14a) saturate(1.4) brightness(1.25); } }
   .gira { width: 104px; height: 104px; border-radius: 50%; border: none; cursor: pointer; font-family: 'Racing Sans One', sans-serif; font-size: 26px; color: #fff;
     background: radial-gradient(circle at 35% 30%, #ff9d4d, #ff5a00 55%, #b83a00); box-shadow: 0 6px 0 #6e2300, 0 10px 20px rgba(0,0,0,.5), inset 0 0 0 4px #ffd60a; }
   .gira:active { transform: translateY(4px); box-shadow: 0 2px 0 #6e2300, inset 0 0 0 4px #ffd60a; }
@@ -271,7 +276,15 @@
   // ---------- puntata e saldo ----------
   var saldo = 0, puntata = 1, giro = false;
   var chip = document.getElementById('chip');
-  function chipDisegna() { chip.innerHTML = [1,2,3,4,5].map(function (n) { return '<i class="' + (n <= puntata ? 'on' : '') + '">' + n + '</i>'; }).join(''); }
+  function chipDisegna() {
+    chip.innerHTML = [1,2,3,4,5].map(function (n) {
+      return '<i class="' + (n <= puntata ? 'on' : '') + '" data-n="' + n + '">' + foglia(30) + '<em>' + n + '</em></i>';
+    }).join('');
+  }
+  chip.addEventListener('click', function (e) {   // tocchi direttamente la foglia per scegliere la puntata
+    var i = e.target.closest && e.target.closest('i[data-n]');
+    if (i && !giro) { puntata = +i.getAttribute('data-n'); chipDisegna(); }
+  });
   chipDisegna();
   document.getElementById('meno').onclick = function () { if (!giro && puntata > 1) { puntata--; chipDisegna(); } };
   document.getElementById('piu').onclick = function () { if (!giro && puntata < 5) { puntata++; chipDisegna(); } };
