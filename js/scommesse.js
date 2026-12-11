@@ -99,6 +99,8 @@ window.BetScommesse = (function () {
           });
         });
       });
+      var conto = el.querySelector('.bet-conto');
+      if (conto) conto.addEventListener('toggle', function () { contoAperto = conto.open; });
       if (ctx.me.admin) admin(el.querySelector('#scom-admin'), d, ctx, ricarica);
     }).catch(function (e) { el.innerHTML = UI.errore(e); });
   }
@@ -119,19 +121,22 @@ window.BetScommesse = (function () {
         (m.sfidante ? ' · contro ' + nome1(m.sfidante) : m.stato === 'aperta' ? ' · aspetta uno sfidante' : '') + '</span></span>' +
         '<span class="bet-mia-soldi">' + (es || 'rischi <b>' + m.rischio + '</b><br>vinci <b>' + m.totale + '</b>') + '</span></li>';
     }
-    return '<section class="bet-saldo bet-conto"><h2>Il mio conto</h2>' +
-      '<div class="bet-conto-numeri"><div><span>Disponibili</span><strong>' + coin(d.io.saldo) + '</strong></div>' +
-        '<div><span>In gioco</span><strong>' + coin(inGioco) + '</strong></div>' +
-        '<div><span>Totale</span><strong>' + coin(d.io.saldo + inGioco) + '</strong></div></div>' +
+    // richiudibile: da chiuso si vedono solo i tre numeri
+    return '<details class="bet-saldo bet-conto"' + (contoAperto ? ' open' : '') + '><summary>' +
+      '<span class="bet-conto-titolo"><b>Il mio conto</b><span class="bet-conto-cta"><span class="chiuso">Dettagli</span><span class="aperto">Chiudi</span> ›</span></span>' +
+      '<span class="bet-conto-numeri"><span><span>Disponibili</span><strong>' + coin(d.io.saldo) + '</strong></span>' +
+        '<span><span>In gioco</span><strong>' + coin(inGioco) + '</strong></span>' +
+        '<span><span>Totale</span><strong>' + coin(d.io.saldo + inGioco) + '</strong></span></span></summary>' +
       '<p class="small">Vinte <b>' + vinte.length + '</b> · perse <b>' + perse.length + '</b> · bilancio <b class="' + (netto > 0 ? 'pos' : netto < 0 ? 'neg' : '') + '">' +
         (netto > 0 ? '+' : netto < 0 ? '−' : '') + Math.abs(netto).toLocaleString('it-IT') + '</b> coin</p>' +
       (gioco.length ? '<h3 class="bet-h3">In gioco</h3><ul class="bet-mie">' + gioco.map(riga).join('') + '</ul>' : '') +
       (attesa.length ? '<h3 class="bet-h3">In attesa di sfidante</h3><ul class="bet-mie">' + attesa.map(riga).join('') + '</ul>' : '') +
       (fatte.length ? '<details><summary class="small">Concluse (' + fatte.length + ')</summary><ul class="bet-mie">' + fatte.map(riga).join('') + '</ul></details>' : '') +
       (!mie.length ? '<p class="muted small">Non hai ancora scommesse: proponine una o accetta una sfida qui sotto.</p>' : '') +
-      '<p class="muted small">+150 coin ogni mese · si scommette sempre in due, senza banco</p></section>';
+      '<p class="muted small">+150 coin ogni mese · si scommette sempre in due, senza banco</p></details>';
   }
 
+  var contoAperto = false;   // resta come l'hai lasciato quando la pagina si ricarica
   function trova(d, id) {
     var r = null;
     d.eventi.forEach(function (e) { e.scommesse.forEach(function (s) { if (String(s.id) === String(id)) r = s; }); });

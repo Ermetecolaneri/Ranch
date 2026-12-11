@@ -2,7 +2,7 @@
 //  * pagine: prima la rete, se non c'è la copia salvata
 //  * css/js/font/immagini dell'app: dalla copia salvata (hanno ?v= nel nome, quindi cambiano a ogni versione)
 //  * dati (Supabase): sempre dalla rete, mai salvati
-var CACHE = 'ranch-v58';
+var CACHE = 'ranch-v59';
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['./', 'index.html', 'manifest.webmanifest', 'img/icone/icona-192.png']); }));
