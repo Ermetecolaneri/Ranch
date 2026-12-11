@@ -89,9 +89,7 @@ window.Soci = (function () {
           (mia ? '<button type="button" class="btn" id="modifica">Modifica profilo' +
             (!(s.foto && s.numeroGara && s.bio) ? ' ' + UI.premio('profilo_completo') : '') + '</button>' +
             (!(s.foto && s.numeroGara && s.bio) && UI.premioPunti('profilo_completo') > 0 ? '<p class="muted small">Completa foto, numero e bio per guadagnare i Joint.</p>' : '') : '') +
-          // finché non sono configurati restano qui; una volta attivi si gestiscono dai tre puntini
-          (mia ? '<div class="profilo-avvisi">' + boxInstalla() +
-            '<div class="telegram-box push-box" id="push-box"></div><div class="telegram-box" id="telegram-box"></div></div>' : '') +
+
           '<div class="metriche">' +
             '<div class="metrica"><span>Credito disponibile</span><strong>' + UI.euro(s.credito) + '</strong></div>' +
             '<div class="metrica"><span>Totale investito</span><strong>' + UI.euro(s.investito) + '</strong></div>' +
@@ -136,6 +134,8 @@ window.Soci = (function () {
                 '<b class="' + (m.importo > 0 ? 'pos' : '') + '">' + UI.euroSegno(m.importo) + '</b></li>';
             }).join('') + '</ul>'
             : '<p class="muted">Nessun movimento.</p>') +
+          // app e notifiche: in fondo e solo per chi non le ha ancora attivate (poi si gestiscono dai tre puntini, come Telegram)
+          (mia ? '<div class="profilo-avvisi" id="profilo-avvisi" hidden>' + boxInstalla() + '<div class="telegram-box push-box" id="push-box"></div></div>' : '') +
         '</section>';
 
       var tendina = view.querySelector('#tendina-rate');
@@ -143,16 +143,20 @@ window.Soci = (function () {
       Cassa.collegaPagamenti(view, rate.map(function (r) {
         return { id: r.id, titolo: r.titolo, importo: r.importo, soci: [{ id: s.id, nome: s.nome, pagataIl: r.pagataIl }] };
       }), ctx, function () { scheda(view, id, ctx); });
-      if (mia) boxPush(view.querySelector('#push-box'), ctx);
-      if (mia) boxTelegram(view.querySelector('#telegram-box'), ctx);
+      function avvisi() {
+        var pa = view.querySelector('#profilo-avvisi');
+        if (!pa) return;
+        (RanchAPI.pushDispositivi ? RanchAPI.pushDispositivi(ctx.k) : Promise.resolve(0)).catch(function () { return 0; }).then(function (n) {
+          pa.hidden = n > 0;               // ha già app e notifiche attive su almeno un telefono
+          if (!pa.hidden) boxPush(view.querySelector('#push-box'), ctx);
+        });
+      }
+      if (mia) avvisi();
       var bi = view.querySelector('#installa');
       if (bi) bi.addEventListener('click', istruzioniInstalla);
       var alt = view.querySelector('#altro');
       if (alt) alt.addEventListener('click', function () {
-        menuImpostazioni(ctx, function () {
-          boxPush(view.querySelector('#push-box'), ctx);
-          boxTelegram(view.querySelector('#telegram-box'), ctx);
-        });
+        menuImpostazioni(ctx, avvisi);
       });
       if (mia) {
         view.querySelector('#modifica').addEventListener('click', function () {

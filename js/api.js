@@ -793,6 +793,7 @@
     pushIscrivi: function (k, sub) { return rpc('push_iscrivi', { p_k: k, p_endpoint: sub.endpoint, p_p256dh: sub.keys.p256dh, p_auth: sub.keys.auth }); },
     pushDisiscrivi: function (k, endpoint) { return rpc('push_disiscrivi', { p_k: k, p_endpoint: endpoint }); },
     telegramStato: function (k) { return rpc('telegram_stato', { p_k: k }); },
+    pushDispositivi: function (k) { return rpc('push_dispositivi', { p_k: k }); },
     getJoint: function () { return rpc('get_joint').then(function (d) { (d.classifica || []).forEach(conFoto); return d; }); },
     adminJoint: function (k) { return rpc('admin_joint', { p_k: k }).then(function (d) { d.soci.forEach(conFoto); return d; }); },
     adminJointConfig: function (k, attivo, reward) { return rpc('admin_joint_config', { p_k: k, p_attivo: attivo, p_reward: reward }); },
