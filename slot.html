@@ -116,6 +116,7 @@
   /* vincite */
   .festa { position: fixed; inset: 0; z-index: 20; pointer-events: none; display: grid; align-content: start; justify-items: center; padding-top: 150px; overflow: hidden; }
   .pioggia { position: absolute; inset: 0; }
+  .pioggia i svg { width: 1em; height: 1em; display: block; }
   .pioggia i { position: absolute; top: -40px; font-style: normal; animation: cade linear forwards; }
   @keyframes cade { to { transform: translateY(115vh) rotate(720deg); } }
   .cartello { pointer-events: auto; text-align: center; padding: 18px 26px; border-radius: 20px; background: rgba(10,6,0,.85);
@@ -160,7 +161,7 @@
     </div>
     <div class="comandi">
       <div>
-        <div class="display"><div><span>Saldo</span><b id="saldo">1000</b></div><div><span>Vincita</span><b id="vincita">0</b></div></div>
+        <div class="display"><div><span>Joint</span><b id="saldo">1000</b></div><div><span>Vincita</span><b id="vincita">0</b></div></div>
         <div class="puntata"><button type="button" id="meno" aria-label="Punta meno">−</button>
           <div class="chip" id="chip"></div><button type="button" id="piu" aria-label="Punta di più">+</button></div>
       </div>
@@ -288,7 +289,7 @@
         document.querySelectorAll('.cella.vince').forEach(function (x) { x.classList.remove('vince'); });
         pl[j].classList.add('on');
         LINEE[v.i].forEach(function (p) { var el = document.querySelector('[data-c="' + p[0] + '-' + p[1] + '"]'); if (el) el.classList.add('vince'); });
-        document.getElementById('msg').textContent = 'Linea ' + (v.i + 1) + ': +' + v.coin + ' coin';
+        document.getElementById('msg').textContent = 'Linea ' + (v.i + 1) + ': +' + v.coin + ' Joint';
       }, j * 1100);
     });
     if (vinte.length > 1) setTimeout(function () {
@@ -306,22 +307,24 @@
     var n = tipo === 'super' ? 90 : tipo === 'grande' ? 45 : 18;
     var monete = ''; for (var i = 0; i < n; i++) {
       monete += '<i style="left:' + (Math.random() * 100) + '%;font-size:' + (18 + Math.random() * 22) + 'px;animation-duration:' + (1.6 + Math.random() * 1.8) +
-        's;animation-delay:' + (Math.random() * (tipo === 'super' ? 2.5 : 1)) + 's">' + (Math.random() < .25 && tipo !== 'normale' ? '💵' : '🪙') + '</i>';
+        's;animation-delay:' + (Math.random() * (tipo === 'super' ? 2.5 : 1)) + 's">' + (Math.random() < .25 && tipo !== 'normale' ? '💵' : foglia(30)) + '</i>';
     }
     var testo = tipo === 'super' ? '<span class="maiale">🐷</span><div class="titolo">SUPER<br>PORCO DIO</div>'
               : tipo === 'grande' ? '<div class="titolo">VINCITA<br>GRANDE!</div>' : '<div class="titolo">HAI VINTO!</div>';
     f.className = 'festa ' + tipo;
-    f.innerHTML = '<div class="pioggia">' + monete + '</div><div class="cartello">' + testo + '<div class="importo">+' + coin + ' 🪙</div><small>tocca per continuare</small></div>';
+    f.innerHTML = '<div class="pioggia">' + monete + '</div><div class="cartello">' + testo + '<div class="importo">+' + coin + ' ' + foglia(30) + '</div><small>tocca per continuare</small></div>';
     f.hidden = false;
     var via = function () { f.hidden = true; f.innerHTML = ''; };
     f.querySelector('.cartello').onclick = via;
     setTimeout(via, tipo === 'super' ? 6000 : tipo === 'grande' ? 4000 : 2600);
   }
 
+  // Joint: la fogliolina (come nell'app)
+  function foglia(px) { return '<svg class="foglia" viewBox="0 0 24 24" width="' + (px || 16) + '" height="' + (px || 16) + '" aria-hidden="true"><g transform="translate(12 15.5)" fill="#3f8f3a"><path transform="rotate(0)" d="M0 0C1.9 -3.3 1.5 -8.2 0 -11.0C-1.5 -8.2 -1.9 -3.3 0 0Z"/><path transform="rotate(30)" d="M0 0C1.7 -2.9 1.4 -7.2 0 -9.6C-1.4 -7.2 -1.7 -2.9 0 0Z"/><path transform="rotate(-30)" d="M0 0C1.7 -2.9 1.4 -7.2 0 -9.6C-1.4 -7.2 -1.7 -2.9 0 0Z"/><path transform="rotate(62)" d="M0 0C1.5 -2.3 1.2 -5.7 0 -7.6C-1.2 -5.7 -1.5 -2.3 0 0Z"/><path transform="rotate(-62)" d="M0 0C1.5 -2.3 1.2 -5.7 0 -7.6C-1.2 -5.7 -1.5 -2.3 0 0Z"/><path transform="rotate(98)" d="M0 0C1.1 -1.4 0.9 -3.6 0 -4.8C-0.9 -3.6 -1.1 -1.4 0 0Z"/><path transform="rotate(-98)" d="M0 0C1.1 -1.4 0.9 -3.6 0 -4.8C-0.9 -3.6 -1.1 -1.4 0 0Z"/><path d="M-.5 0h1v7h-1z"/></g></svg>'; }
   var msg = document.getElementById('msg');
   function gioca() {
     if (giro) return;
-    if (saldo < puntata) { msg.textContent = 'Non hai abbastanza coin.'; return; }
+    if (saldo < puntata) { msg.textContent = 'Non hai abbastanza Joint.'; return; }
     giro = true; pulisci();
     document.getElementById('gira').disabled = true;
     document.getElementById('vincita').textContent = 0;
@@ -370,7 +373,7 @@
     saldo = d.saldo; document.getElementById('saldo').textContent = saldo;
     griglia = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
     disegnaRulli(); tabella();
-    msg.textContent = 'Punta da 1 a 5 coin: giocano tutte e 5 le linee';
+    msg.textContent = 'Punta da 1 a 5 Joint: giocano tutte e 5 le linee';
     if (d.record.length) {
       document.getElementById('record-box').hidden = false;
       document.getElementById('record').innerHTML = d.record.map(function (r) {
@@ -380,7 +383,7 @@
       }).join('');
     }
     var m = d.miei;
-    if (m.giri) document.getElementById('miei').textContent = 'I tuoi giri: ' + m.giri + ' · puntati ' + m.puntati + ' · vinti ' + m.vinti + ' coin';
+    if (m.giri) document.getElementById('miei').textContent = 'I tuoi giri: ' + m.giri + ' · puntati ' + m.puntati + ' · vinti ' + m.vinti + ' Joint';
     altezza();
   }).catch(function (e) { msg.textContent = e.message || 'Non riesco a caricare la slot.'; });
 })();

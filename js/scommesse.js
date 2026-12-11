@@ -1,10 +1,10 @@
-// Ranch Bet: scommesse tra soci (sempre e solo due giocatori, nessun banco) e negozio premi con i Ranch Coin.
+// Ranch Bet: scommesse tra soci (sempre e solo due giocatori, nessun banco) e negozio premi con i Joint.
 window.BetScommesse = (function () {
   var esc = UI.esc;
   var MERCATI = { vincente: 'Vincente', h2h: 'Testa a testa', giro: 'Giro più veloce' };
   var STATI_GARA = { aperto: 'Scommesse aperte', chiuso: 'Scommesse chiuse', concluso: 'Conclusa', annullato: 'Annullata' };
 
-  function coin(n) { return '<span class="coin">' + (Number(n) || 0).toLocaleString('it-IT') + ' 🪙</span>'; }
+  function coin(n) { return '<span class="coin">' + (Number(n) || 0).toLocaleString('it-IT') + ' ' + UI.foglia(18) + '</span>'; }
   function quota(q) { return (Number(q) || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function nome1(s) { return esc(String(s.nome || '').split(' ')[0]); }
   function opposto(l) { return l === 'si' ? 'no' : 'si'; }
@@ -38,11 +38,11 @@ window.BetScommesse = (function () {
       var aperti = d.eventi.filter(function (e) { return e.stato === 'aperto' || e.stato === 'chiuso'; });
       var passati = d.eventi.filter(function (e) { return e.stato === 'concluso' || e.stato === 'annullato'; });
       el.innerHTML =
-        (d.fase === 'test' ? '<p class="bet-anteprima small">Scommesse in test: le vedete solo tu e i tester. I coin di prova verranno azzerati.</p>' : '') +
+        (d.fase === 'test' ? '<p class="bet-anteprima small">Scommesse in test: le vedete solo tu e i tester. I Joint di prova verranno azzerati.</p>' : '') +
         mioConto(d) +
         (aperti.length ? aperti.map(function (e) { return cardGara(e, io, ctx); }).join('')
                        : '<div class="vuoto"><p><b>Nessuna gara in programma</b></p><p class="muted small">Quando l’admin crea una gara, qui potrai proporre e accettare scommesse.</p></div>') +
-        '<h2>Classifica coin</h2><ol class="bet-classifica">' + d.classifica.map(function (c, i) {
+        '<h2>Classifica Joint</h2><ol class="bet-classifica">' + d.classifica.map(function (c, i) {
           return '<li' + (c.id === io ? ' class="io"' : '') + '><span class="pos-n">' + (i + 1) + '</span>' + UI.avatar(c, 28) +
             '<span class="bet-nome">' + esc(c.nome) + (c.inGioco ? '<span class="sotto-voce">' + c.inGioco.toLocaleString('it-IT') + ' in gioco</span>' : '') + '</span>' +
             (c.premi ? '<span class="small">🎁 ' + c.premi + '</span>' : '<span></span>') + coin(c.saldo) + '</li>';
@@ -104,7 +104,7 @@ window.BetScommesse = (function () {
       if (ctx.me.admin) admin(el.querySelector('#scom-admin'), d, ctx, ricarica);
     }).catch(function (e) { el.innerHTML = UI.errore(e); });
   }
-  // riquadro "Il mio conto": saldo, coin in gioco, bilancio e tutte le mie scommesse
+  // riquadro "Il mio conto": saldo, Joint in gioco, bilancio e tutte le mie scommesse
   function mioConto(d) {
     var io = d.classifica.filter(function (c) { return c.id === d.io.id; })[0] || {};
     var mie = d.mie || [], inGioco = io.inGioco || 0;
@@ -128,12 +128,12 @@ window.BetScommesse = (function () {
         '<span><span>In gioco</span><strong>' + coin(inGioco) + '</strong></span>' +
         '<span><span>Totale</span><strong>' + coin(d.io.saldo + inGioco) + '</strong></span></span></summary>' +
       '<p class="small">Vinte <b>' + vinte.length + '</b> · perse <b>' + perse.length + '</b> · bilancio <b class="' + (netto > 0 ? 'pos' : netto < 0 ? 'neg' : '') + '">' +
-        (netto > 0 ? '+' : netto < 0 ? '−' : '') + Math.abs(netto).toLocaleString('it-IT') + '</b> coin</p>' +
+        (netto > 0 ? '+' : netto < 0 ? '−' : '') + Math.abs(netto).toLocaleString('it-IT') + '</b> Joint</p>' +
       (gioco.length ? '<h3 class="bet-h3">In gioco</h3><ul class="bet-mie">' + gioco.map(riga).join('') + '</ul>' : '') +
       (attesa.length ? '<h3 class="bet-h3">In attesa di sfidante</h3><ul class="bet-mie">' + attesa.map(riga).join('') + '</ul>' : '') +
       (fatte.length ? '<details><summary class="small">Concluse (' + fatte.length + ')</summary><ul class="bet-mie">' + fatte.map(riga).join('') + '</ul></details>' : '') +
       (!mie.length ? '<p class="muted small">Non hai ancora scommesse: proponine una o accetta una sfida qui sotto.</p>' : '') +
-      '<p class="muted small">+150 coin ogni mese · si scommette sempre in due, senza banco</p></details>';
+      '<p class="muted small">+150 Joint ogni mese · si scommette sempre in due, senza banco</p></details>';
   }
 
   var contoAperto = false;   // resta come l'hai lasciato quando la pagina si ricarica
@@ -192,7 +192,7 @@ window.BetScommesse = (function () {
                (aperta ? '<button type="button" class="link" data-ritira="' + s.id + '">Ritira</button>' : '') + '</div>'
            : vietata ? '<p class="small muted">Non puoi accettarla: dovresti scommettere contro te stesso.</p>'
            : aperta ? '<button type="button" class="btn bet-accetta" data-accetta="' + s.id + '"><span>Accetta «' + esc(s.fraseContro) + '»</span>' +
-                      '<span class="small">Rischi <b>' + s.contro + '</b> · vinci <b>' + s.totale + '</b> 🪙</span></button>' : '') +
+                      '<span class="small">Rischi <b>' + s.contro + '</b> · vinci <b>' + s.totale + '</b> ' + UI.foglia(14) + '</span></button>' : '') +
     '</div>';
   }
 
@@ -245,8 +245,8 @@ window.BetScommesse = (function () {
         (ok ? '<p class="bet-frase">Scommetti: «' + esc(frase(st.mercato, a, b, st.lato)) + '»</p>' +
           (vieta ? '<p class="errore">Non puoi scommettere contro te stesso.</p>' : '') +
           '<div class="due"><label class="campo">Quota<input type="text" inputmode="decimal" autocomplete="off" id="bq" value="' + esc(String(st.quota || '').replace('.', ',')) + '"></label>' +
-          '<label class="campo">Coin da puntare<input type="text" inputmode="numeric" autocomplete="off" id="bp" value="' + esc(String(st.posta || '')) + '"></label></div>' +
-          '<p class="muted small">Quota suggerita dai rating (provvisori finché il questionario è aperto): ' + quota(quotaRif(piloti, st.mercato, a, b, st.lato)) + ' · ne hai ' + saldo.toLocaleString('it-IT') + ' 🪙</p>' +
+          '<label class="campo">Joint da puntare<input type="text" inputmode="numeric" autocomplete="off" id="bp" value="' + esc(String(st.posta || '')) + '"></label></div>' +
+          '<p class="muted small">Quota suggerita dai rating (provvisori finché il questionario è aperto): ' + quota(quotaRif(piloti, st.mercato, a, b, st.lato)) + ' · ne hai ' + saldo.toLocaleString('it-IT') + ' ' + UI.foglia(14) + '</p>' +
           '<div id="brie"></div>' +
           '<label class="campo">Commento (facoltativo)<input type="text" maxlength="300" id="bmsg" placeholder="Chi ha il coraggio?" value="' + esc(st.msg || '') + '"></label>' +
           '<p class="errore" id="berr"></p>' : '') +
@@ -278,8 +278,8 @@ window.BetScommesse = (function () {
         var err = w.querySelector('#berr');
         var qq = Math.round(numero(st.quota) * 100) / 100, pp = Math.floor(numero(st.posta));
         if (!(qq >= 1.01)) { err.textContent = 'La quota deve essere almeno 1,01.'; return; }
-        if (!(pp >= 1)) { err.textContent = 'Scegli quanti coin puntare.'; return; }
-        if (pp > saldo) { err.textContent = 'Hai solo ' + saldo + ' coin.'; return; }
+        if (!(pp >= 1)) { err.textContent = 'Scegli quanti Joint puntare.'; return; }
+        if (pp > saldo) { err.textContent = 'Hai solo ' + saldo + ' Joint.'; return; }
         bok.disabled = true;
         RanchAPI.betProponi(ctx.k, { evento: e.id, mercato: st.mercato, soggetto: st.a, avversario: st.mercato === 'h2h' ? st.b : null,
                                      lato: st.lato, quota: qq, posta: pp })
@@ -303,13 +303,13 @@ window.BetScommesse = (function () {
       d.riscatti.forEach(function (r) { var x = perSocio[r.socio.id] || (perSocio[r.socio.id] = { socio: r.socio, premi: [] }); x.premi.push(r.premio); });
       var classifica = Object.keys(perSocio).map(function (k) { return perSocio[k]; }).sort(function (a, b) { return b.premi.length - a.premi.length; });
       el.innerHTML =
-        '<div class="bet-saldo"><span>Il tuo saldo</span><strong>' + coin(d.saldo) + '</strong><span class="muted small">I premi li paga il fondocassa. I coin spesi escono dal gioco.</span></div>' +
+        '<div class="bet-saldo"><span>Il tuo saldo</span><strong>' + coin(d.saldo) + '</strong><span class="muted small">I premi li paga il fondocassa. I Joint spesi escono dal gioco.</span></div>' +
         '<div class="bet-premi">' + d.premi.map(function (p) {
           var ok = d.saldo >= p.prezzo, manca = p.prezzo - d.saldo;
           return '<div class="riquadro bet-premio"><b>' + esc(p.nome) + '</b>' + coin(p.prezzo) +
             '<div class="barra"><span style="width:' + Math.min(100, Math.round(d.saldo / p.prezzo * 100)) + '%"></span></div>' +
             (ok ? '<button type="button" class="btn primario" data-premio="' + p.id + '">Riscatta</button>'
-                : '<span class="muted small">Ti mancano ' + manca.toLocaleString('it-IT') + ' coin</span>') + '</div>';
+                : '<span class="muted small">Ti mancano ' + manca.toLocaleString('it-IT') + ' Joint</span>') + '</div>';
         }).join('') + '</div>' +
         '<h2>Classifica premi</h2>' + (classifica.length ? '<ol class="bet-classifica">' + classifica.map(function (c, i) {
           return '<li><span class="pos-n">' + (i + 1) + '</span>' + UI.avatar(c.socio, 28) + '<span class="bet-nome">' + esc(c.socio.nome) +
@@ -375,8 +375,8 @@ window.BetScommesse = (function () {
       b.addEventListener('click', function () {
         var az = b.getAttribute('data-fase');
         conferma(az === 'pubblica' ? 'Apri le scommesse a tutti' : 'Azzera le scommesse di prova',
-          az === 'pubblica' ? '<p>Cancello gare, scommesse e coin di prova. Tutti i soci ricevono 1.000 Ranch Coin e la notifica. Non si torna indietro.</p>'
-                            : '<p>Cancello gare, scommesse, premi e coin di prova. Tu e i tester ripartite da 1.000 coin.</p>',
+          az === 'pubblica' ? '<p>Cancello gare, scommesse e Joint di prova. Tutti i soci ricevono 1.000 Joint e la notifica. Non si torna indietro.</p>'
+                            : '<p>Cancello gare, scommesse, premi e Joint di prova. Tu e i tester ripartite da 1.000 Joint.</p>',
           az === 'pubblica' ? 'Apri' : 'Azzera', function () {
             RanchAPI.betScommesseFase(ctx.k, az).then(function () { UI.toast('Fatto'); ricarica(); })
               .catch(function (er) { UI.toast(er && er.utente ? er.message : 'Non riuscito.'); });
