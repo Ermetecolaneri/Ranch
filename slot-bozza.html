@@ -179,12 +179,6 @@
 <script>
   // blocca zoom a pizzico e doppio tocco anche su Safari iOS
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
-  var ultimoTocco = 0;
-  document.addEventListener('touchend', function (e) {
-    var ora = Date.now();
-    if (ora - ultimoTocco < 350) e.preventDefault();
-    ultimoTocco = ora;
-  }, { passive: false });
 </script>
 <script>
 (function () {
