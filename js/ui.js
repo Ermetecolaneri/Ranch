@@ -112,7 +112,7 @@ window.UI = (function () {
   }
 
   // Joint: la fogliolina
-  function foglia(px) { return '<svg class="foglia" viewBox="0 0 24 24" width="' + (px || 16) + '" height="' + (px || 16) + '" aria-hidden="true"><g transform="translate(12 15.5)" fill="#3f8f3a"><path transform="rotate(0)" d="M0 0C1.9 -3.3 1.5 -8.2 0 -11.0C-1.5 -8.2 -1.9 -3.3 0 0Z"/><path transform="rotate(30)" d="M0 0C1.7 -2.9 1.4 -7.2 0 -9.6C-1.4 -7.2 -1.7 -2.9 0 0Z"/><path transform="rotate(-30)" d="M0 0C1.7 -2.9 1.4 -7.2 0 -9.6C-1.4 -7.2 -1.7 -2.9 0 0Z"/><path transform="rotate(62)" d="M0 0C1.5 -2.3 1.2 -5.7 0 -7.6C-1.2 -5.7 -1.5 -2.3 0 0Z"/><path transform="rotate(-62)" d="M0 0C1.5 -2.3 1.2 -5.7 0 -7.6C-1.2 -5.7 -1.5 -2.3 0 0Z"/><path transform="rotate(98)" d="M0 0C1.1 -1.4 0.9 -3.6 0 -4.8C-0.9 -3.6 -1.1 -1.4 0 0Z"/><path transform="rotate(-98)" d="M0 0C1.1 -1.4 0.9 -3.6 0 -4.8C-0.9 -3.6 -1.1 -1.4 0 0Z"/><path d="M-.5 0h1v7h-1z"/></g></svg>'; }
+  function foglia(px) { return '<img class="foglia" src="img/foglia.png?v=1" width="' + (px || 16) + '" height="' + (px || 16) + '" alt="" aria-hidden="true">'; }
   function fattore(x) { return '×' + (Number(x) || 0).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function pct(x) { return Math.round((Number(x) || 0) * 100) + '%'; }
   // ricompensa in Joint accanto a un'azione (solo se i Joint sono attivi)
