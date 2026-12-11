@@ -11,15 +11,14 @@
   html, body { margin: 0; min-height: 100%; }
   body { font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; color: #f4f1ea; background: #1b120a; overflow-x: hidden; }
   /* ---------- il ranch al tramonto ---------- */
-  .scena { position: fixed; inset: 0; z-index: 0; background: linear-gradient(#2a1846 0%, #b8452a 38%, #ff9a3c 55%, #ffd07a 64%, #5b3a1e 64.2%, #3a2513 100%); }
-  .scena .sole { position: absolute; left: 50%; top: 47%; width: 180px; height: 180px; margin-left: -90px; border-radius: 50%;
+  .scena { position: absolute; left: 0; right: 0; top: 0; height: 100%; min-height: 1500px; z-index: 0; background: linear-gradient(#2a1846 0px, #b8452a 70px, #ff9a3c 125px, #ffd07a 160px, #3b2230 190px, #2a1820 100%); }
+  .scena .sole { position: absolute; left: 66%; top: 60px; width: 180px; height: 180px; margin-left: -90px; border-radius: 50%;
     background: radial-gradient(#fff3c4, #ffc94d 55%, rgba(255,160,40,0) 72%); }
   .scena svg { position: absolute; left: 0; width: 100%; }
-  .scena .colline { top: 46%; height: 20%; }
-  .scena .recinto { top: 58%; height: 14%; }
-  .scena .pista { bottom: 0; height: 36%; }
+  .scena .citta { top: 30px; height: 175px; }
+  .scena .collina { top: 168px; height: 150px; }
   .bozza { position: relative; z-index: 3; background: #ffd60a; color: #1a1a1a; font-size: 12px; text-align: center; padding: 6px 10px; font-weight: 600; }
-  main { position: relative; z-index: 2; max-width: 440px; margin: 0 auto; padding: 16px 12px 40px; }
+  main { position: relative; z-index: 2; max-width: 440px; margin: 0 auto; padding: 236px 12px 40px; }
 
   /* ---------- il mobile della slot ---------- */
   .cabinato { position: relative; border-radius: 26px; padding: 12px 12px 16px;
@@ -126,15 +125,62 @@
 <body>
 <div class="scena" aria-hidden="true">
   <div class="sole"></div>
-  <svg class="colline" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 70 C60 30 110 40 160 60 C210 80 250 20 310 35 C350 45 380 60 400 55 L400 100 L0 100Z" fill="#4a2c18"/><path d="M0 85 C80 60 140 70 200 80 C260 90 320 60 400 72 L400 100 L0 100Z" fill="#3b2313"/></svg>
-  <svg class="recinto" viewBox="0 0 400 60" preserveAspectRatio="none">
-    <g fill="#24160b"><rect x="0" y="18" width="400" height="6"/><rect x="0" y="36" width="400" height="6"/>
-    <rect x="10" y="8" width="8" height="52"/><rect x="90" y="8" width="8" height="52"/><rect x="170" y="8" width="8" height="52"/><rect x="250" y="8" width="8" height="52"/><rect x="330" y="8" width="8" height="52"/></g>
+  <svg class="citta" viewBox="0 -36 400 196" preserveAspectRatio="xMidYMax meet">
+    <defs>
+      <linearGradient id="pietra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3a4a"/><stop offset="1" stop-color="#3b2230"/></linearGradient>
+    </defs>
+    <!-- colle di Chieti -->
+    <path d="M0 140 C50 120 90 96 150 92 C200 88 250 90 300 104 C340 114 370 126 400 132 L400 160 L0 160Z" fill="#3b2230"/>
+    <!-- case -->
+    <g fill="#2f1a26">
+      <rect x="112" y="86" width="16" height="14"/><path d="M110 87 L120 80 L130 87Z"/>
+      <rect x="132" y="82" width="12" height="16"/><rect x="250" y="88" width="18" height="14"/><path d="M248 89 L259 82 L270 89Z"/>
+      <rect x="272" y="92" width="12" height="12"/><rect x="226" y="84" width="14" height="14"/>
+    </g>
+    <!-- Cattedrale di San Giustino: campanile con cella campanaria, tamburo ottagonale e cuspide; navata con facciata a capanna -->
+    <g fill="url(#pietra)" stroke="#24121c" stroke-width="1">
+      <rect x="150" y="38" width="22" height="52"/>
+      <rect x="148" y="34" width="26" height="5"/>
+      <rect x="151" y="16" width="20" height="18"/>
+      <rect x="149" y="13" width="24" height="4"/>
+      <path d="M153 13 L153 4 L169 4 L169 13Z"/>
+      <path d="M152 4 L161 -22 L170 4Z"/>
+      <path d="M149 13 L151 6 L153 13Z M169 13 L171 6 L173 13Z"/>
+      <path d="M172 90 L172 62 L196 48 L232 48 L232 90Z"/>
+      <path d="M176 62 L198 50 L198 52 L178 63Z" fill="#7d4757"/>
+      <rect x="196" y="56" width="36" height="34"/>
+    </g>
+    <g fill="#ffcf6e" opacity=".85">
+      <path d="M155 20 l0 10 l3 0 l0 -8 a1.5 1.5 0 0 0 -3 0Z M164 20 l0 10 l3 0 l0 -8 a1.5 1.5 0 0 0 -3 0Z"/>
+      <path d="M156 46 l0 8 l2.5 0 l0 -6 a1.2 1.2 0 0 0 -2.5 0Z M164 46 l0 8 l2.5 0 l0 -6 a1.2 1.2 0 0 0 -2.5 0Z"/>
+      <rect x="203" y="64" width="4" height="8" rx="2"/><rect x="213" y="64" width="4" height="8" rx="2"/><rect x="223" y="64" width="4" height="8" rx="2"/>
+      <path d="M181 90 l0 -10 a4 4 0 0 1 8 0 l0 10Z"/>
+    </g>
+    <g fill="#24121c"><path d="M176 90 L194 90 L198 96 L172 96Z"/></g>
   </svg>
-  <svg class="pista" viewBox="0 0 400 200" preserveAspectRatio="none">
-    <path d="M-20 200 C40 120 120 100 200 110 C290 120 330 80 420 60 L420 200Z" fill="#6b4422"/>
-    <path d="M-20 200 C40 130 120 112 200 122 C290 132 330 92 420 74" fill="none" stroke="#8a5a2e" stroke-width="3" stroke-dasharray="10 8"/>
-    <g fill="#e8e1d2" stroke="#24160b" stroke-width="1"><rect x="40" y="150" width="14" height="10" rx="2"/><rect x="58" y="146" width="14" height="10" rx="2"/><rect x="300" y="100" width="14" height="10" rx="2"/></g>
+  <svg class="collina" viewBox="0 40 400 180" preserveAspectRatio="xMidYMin slice">
+    <defs>
+      <symbol id="valtinsu" viewBox="0 0 64 40">
+        <circle cx="12" cy="29" r="9" fill="none" stroke="#111" stroke-width="3.5"/>
+        <circle cx="52" cy="29" r="9" fill="none" stroke="#111" stroke-width="3.5"/>
+        <circle cx="12" cy="29" r="2" fill="#111"/><circle cx="52" cy="29" r="2" fill="#111"/>
+        <path d="M12 29 L26 22 L38 23 L52 29" fill="none" stroke="#111" stroke-width="3"/>
+        <path d="M24 16 L42 14 L46 18 L30 22 Z" fill="#ff7a00" stroke="#111" stroke-width="1.5"/>
+        <path d="M20 14 L32 12 L34 15 L22 17Z" fill="#111"/>
+        <path d="M46 18 L52 29" stroke="#c8c8c8" stroke-width="3"/>
+        <path d="M44 9 L50 8 M47 8 L45 17" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M30 22 L28 30 L36 30 L38 23Z" fill="#2a2a2a"/>
+        <path d="M6 17 L18 15 L12 20Z" fill="#ffd60a" stroke="#111" stroke-width="1"/>
+      </symbol>
+    </defs>
+    <path d="M-20 220 L-20 120 C40 70 110 60 180 82 C230 98 270 70 330 64 C370 60 400 70 420 80 L420 220Z" fill="#6b4422"/>
+    <path d="M-20 140 C40 92 110 82 180 104 C230 120 270 92 330 86 C370 82 400 92 420 100" fill="none" stroke="#a06a35" stroke-width="10" stroke-linecap="round"/>
+    <path d="M-20 140 C40 92 110 82 180 104 C230 120 270 92 330 86 C370 82 400 92 420 100" fill="none" stroke="#c98a4b" stroke-width="2" stroke-dasharray="8 9"/>
+    <path d="M-20 220 L-20 170 C60 150 140 160 220 172 C300 184 360 160 420 150 L420 220Z" fill="#4e3018"/>
+    <use href="#valtinsu" x="80" y="58" width="46" height="29" transform="rotate(-12 103 72)"/>
+    <use href="#valtinsu" x="196" y="64" width="44" height="28" transform="rotate(-24 218 78)"/>
+    <use href="#valtinsu" x="300" y="52" width="40" height="25" transform="rotate(6 320 64)"/>
+    <g stroke="#e9e2d2" stroke-width="2" fill="#e9e2d2"><path d="M160 100 l0 -16 l12 4 l-12 4" /><path d="M360 86 l0 -14 l10 3 l-10 4"/></g>
   </svg>
 </div>
 <div class="bozza">BOZZA · solo grafica · i coin qui sono finti</div>
