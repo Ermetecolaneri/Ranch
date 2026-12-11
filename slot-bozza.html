@@ -2,14 +2,14 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lu Ranch Slot · bozza</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   /* niente zoom col doppio tocco (iPhone ignora user-scalable=no) */
-  html, body, button, .cabinato { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  *, html, body, button, .cabinato { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; min-height: 100%; }
   body { font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; color: #f4f1ea; background: #1b120a; overflow-x: hidden; }
   /* ---------- il ranch al tramonto ---------- */
@@ -179,8 +179,20 @@
 <div class="festa" id="festa" hidden></div>
 
 <script>
-  // blocca zoom a pizzico e doppio tocco anche su Safari iOS
-  document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+  // niente zoom col doppio tocco (anche su Safari iOS); il pizzico resta libero, così non si resta mai bloccati ingranditi
+  (function () {
+    var ultimo = 0;
+    document.addEventListener('touchend', function (e) {
+      var ora = Date.now();
+      if (e.touches.length === 0 && ora - ultimo < 400) {
+        e.preventDefault();                                   // blocca lo zoom del secondo tocco…
+        var b = e.target.closest && e.target.closest('button');
+        if (b && !b.disabled) b.click();                       // …ma il pulsante risponde comunque
+      }
+      ultimo = ora;
+    }, { passive: false });
+    document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+  })();
 </script>
 <script>
 (function () {
