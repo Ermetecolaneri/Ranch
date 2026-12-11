@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb02e"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe86b"/><stop offset=".5" stop-color="#ff9d00"/><stop offset="1" stop-color="#7a2e00"/></linearGradient>
+  </defs>
+  <path d="M14 60 C12 32 36 14 60 16 C80 18 90 34 89 52 L88 66 C87 77 79 85 68 85 L34 85 C22 85 15 74 14 60Z" fill="url(#g)" stroke="#1a1a1a" stroke-width="3"/>
+  <path d="M22 44 C34 30 54 24 76 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M22 52 C34 40 54 34 80 38" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M46 18 L97 25 L94 36 L56 30 Z" fill="#1a1a1a"/>
+  <path d="M55 42 C68 39 82 42 89 49 L87 62 C77 58 66 58 55 60 Z" fill="#1a1a1a"/>
+  <rect x="59" y="45" width="25" height="12" rx="6" fill="url(#l)" stroke="#1a1a1a" stroke-width="2"/>
+  <path d="M68 66 L93 66 C94 76 88 84 78 86 L64 84 Z" fill="#2b2b2b" stroke="#1a1a1a" stroke-width="2"/>
+  <path d="M74 70 L88 70 M73 75 L87 75 M72 80 L84 80" stroke="#ffd60a" stroke-width="2" stroke-linecap="round"/>
+  <text x="34" y="72" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="15" fill="#1a1a1a">R</text>
+</svg>

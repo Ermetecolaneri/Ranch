@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ranch Slot · bozza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; color: #f4f1ea; background: #1b120a; overflow-x: hidden; }
+  /* ---------- il ranch al tramonto ---------- */
+  .scena { position: fixed; inset: 0; z-index: 0; background: linear-gradient(#2a1846 0%, #b8452a 38%, #ff9a3c 55%, #ffd07a 64%, #5b3a1e 64.2%, #3a2513 100%); }
+  .scena .sole { position: absolute; left: 50%; top: 47%; width: 180px; height: 180px; margin-left: -90px; border-radius: 50%;
+    background: radial-gradient(#fff3c4, #ffc94d 55%, rgba(255,160,40,0) 72%); }
+  .scena svg { position: absolute; left: 0; width: 100%; }
+  .scena .colline { top: 46%; height: 20%; }
+  .scena .recinto { top: 58%; height: 14%; }
+  .scena .pista { bottom: 0; height: 36%; }
+  .bozza { position: relative; z-index: 3; background: #ffd60a; color: #1a1a1a; font-size: 12px; text-align: center; padding: 6px 10px; font-weight: 600; }
+  main { position: relative; z-index: 2; max-width: 440px; margin: 0 auto; padding: 16px 12px 40px; }
+
+  /* ---------- il mobile della slot ---------- */
+  .cabinato { position: relative; border-radius: 26px; padding: 12px 12px 16px;
+    background: linear-gradient(#2b2b2b, #111 60%, #1c1c1c);
+    box-shadow: 0 0 0 3px #3a3a3a, 0 0 0 6px #ff7a00, 0 18px 40px rgba(0,0,0,.6); }
+  .cabinato::before, .cabinato::after { content: ''; position: absolute; top: 90px; bottom: 120px; width: 10px; border-radius: 6px;
+    background: repeating-linear-gradient(#ffd60a 0 8px, #ff7a00 8px 16px); opacity: .9; }
+  .cabinato::before { left: -14px; } .cabinato::after { right: -14px; }
+  .insegna { position: relative; text-align: center; padding: 10px 8px 12px; margin-bottom: 10px; border-radius: 16px;
+    background: #0b0b0b; box-shadow: inset 0 0 0 2px #2c2c2c; overflow: hidden; }
+  .luci { display: flex; justify-content: space-between; padding: 0 4px; }
+  .luci i { width: 9px; height: 9px; border-radius: 50%; background: #5a3a00; animation: luce 1.2s steps(1) infinite; }
+  .luci i:nth-child(odd) { animation-delay: .6s; }
+  @keyframes luce { 0%, 100% { background: #ffd60a; box-shadow: 0 0 8px #ffb300; } 50% { background: #5a3a00; box-shadow: none; } }
+  .insegna h1 { margin: 6px 0 2px; font-family: 'Racing Sans One', sans-serif; font-style: italic; font-weight: 400; font-size: 44px; letter-spacing: .04em; line-height: 1;
+    color: #ffd60a; text-shadow: 0 0 6px #ff9d00, 0 0 18px #ff6a00, 3px 3px 0 #7a2e00; animation: neon 3s ease-in-out infinite; }
+  .insegna p { margin: 0; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #c9b38a; }
+  @keyframes neon { 0%, 100% { color: #ffd60a; } 50% { color: #ff8a1a; } 92% { opacity: 1; } 94% { opacity: .5; } 96% { opacity: 1; } }
+
+  .finestra { position: relative; border-radius: 16px; padding: 8px; background: linear-gradient(#5a3a1c, #3b2410);
+    box-shadow: inset 0 0 0 3px #1a0f06, inset 0 6px 14px rgba(0,0,0,.6); }
+  .rulli { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .rullo { position: relative; height: calc(var(--cella) * 3); overflow: hidden; border-radius: 10px;
+    background: linear-gradient(#cfc7b8, #fbf8f1 18%, #fbf8f1 82%, #cfc7b8); box-shadow: inset 0 0 0 2px #1a0f06; }
+  .striscia { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  .rullo.in-giro .cella > * { filter: blur(1.6px); }
+  .cella { height: var(--cella); display: grid; place-items: center; padding: 6px; }
+  .cella > * { width: 100%; height: 100%; }
+  .cella.vince { animation: vince .5s ease-in-out infinite alternate; position: relative; z-index: 2; }
+  .cella.vince::after { content: ''; position: absolute; inset: 3px; border-radius: 10px; box-shadow: 0 0 0 3px #ffd60a, 0 0 16px #ff9d00; }
+  @keyframes vince { from { transform: scale(1); } to { transform: scale(1.08); } }
+  .linee { position: absolute; inset: 8px; pointer-events: none; z-index: 3; }
+  .linee polyline { fill: none; stroke: #ff2e63; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px #ff2e63); opacity: 0; transition: opacity .2s; }
+  .linee polyline.on { opacity: .95; }
+  .segno { position: absolute; z-index: 4; left: -10px; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; font-weight: 700; display: grid; place-items: center; background: #ff2e63; color: #fff; }
+
+  /* simboli */
+  .s-img { object-fit: cover; border-radius: 10px; box-shadow: 0 0 0 2px #1a1a1a; background: #ddd; }
+  .s-socio { position: relative; }
+  .s-socio img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 3px #1a1a1a, 0 0 0 5px #ff7a00; background: #ddd; display: block; }
+  .s-socio b { position: absolute; right: -2px; bottom: -2px; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; font-size: 12px;
+    display: grid; place-items: center; background: #ffd60a; color: #1a1a1a; box-shadow: 0 0 0 2px #1a1a1a; font-family: 'Racing Sans One', sans-serif; }
+  .s-socio .ini { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; background: #ffe7c2; color: #7a2e00; font-weight: 800; font-size: 22px; box-shadow: 0 0 0 3px #1a1a1a, 0 0 0 5px #ff7a00; }
+  .s-ranch { position: relative; border-radius: 12px; display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(#3a2600, #0d0800 75%); box-shadow: 0 0 0 3px #b8860b, 0 0 0 5px #ffe58a, 0 0 14px #ffcc33; }
+  .s-ranch span { font-family: 'Racing Sans One', sans-serif; font-style: italic; font-size: calc(var(--cella) * .2); letter-spacing: 0; padding: 0 .12em;
+    background: linear-gradient(100deg, #8a6200 0%, #ffe9a3 30%, #fff 38%, #ffd23f 46%, #a77800 70%, #ffe9a3 100%); background-size: 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: oro 2.2s linear infinite; filter: drop-shadow(0 1px 0 #3a2600); }
+  .s-ranch::before { content: '★'; position: absolute; top: 2px; left: 6px; font-size: 12px; color: #ffe58a; }
+  .s-ranch::after { content: '★'; position: absolute; bottom: 2px; right: 6px; font-size: 12px; color: #ffe58a; }
+  @keyframes oro { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+
+  /* comandi */
+  .comandi { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin-top: 12px; }
+  .display { display: flex; gap: 8px; }
+  .display div { flex: 1; background: #050505; border-radius: 10px; padding: 6px 10px; box-shadow: inset 0 0 0 2px #2c2c2c; }
+  .display span { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #a8936c; }
+  .display b { font-family: 'Racing Sans One', sans-serif; font-weight: 400; font-size: 22px; color: #ffd60a; text-shadow: 0 0 6px #ff9d00; }
+  .puntata { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .puntata button { width: 40px; height: 40px; border-radius: 50%; border: none; font-size: 22px; font-weight: 700; background: #333; color: #fff; }
+  .puntata .chip { flex: 1; display: flex; gap: 4px; justify-content: center; }
+  .puntata .chip i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700;
+    background: #2a2a2a; color: #777; box-shadow: inset 0 0 0 2px #444; }
+  .puntata .chip i.on { background: radial-gradient(#ffe58a, #e0a800); color: #3a2600; box-shadow: inset 0 0 0 2px #7a5600, 0 0 8px #ffb300; }
+  .gira { width: 104px; height: 104px; border-radius: 50%; border: none; cursor: pointer; font-family: 'Racing Sans One', sans-serif; font-size: 26px; color: #fff;
+    background: radial-gradient(circle at 35% 30%, #ff9d4d, #ff5a00 55%, #b83a00); box-shadow: 0 6px 0 #6e2300, 0 10px 20px rgba(0,0,0,.5), inset 0 0 0 4px #ffd60a; }
+  .gira:active { transform: translateY(4px); box-shadow: 0 2px 0 #6e2300, inset 0 0 0 4px #ffd60a; }
+  .gira:disabled { filter: grayscale(.6) brightness(.7); }
+  .msg { min-height: 24px; text-align: center; margin-top: 10px; font-weight: 700; color: #ffd60a; }
+
+  .prove { margin: 16px 0 0; padding: 12px; border-radius: 14px; background: rgba(0,0,0,.55); }
+  .prove p { margin: 0 0 8px; font-size: 13px; color: #d8c9a8; }
+  .prove div { display: flex; flex-wrap: wrap; gap: 6px; }
+  .prove button { flex: 1; min-height: 38px; border-radius: 10px; border: 1px solid #ff7a00; background: #1d1d1d; color: #fff; font-weight: 600; font-size: 13px; }
+
+  .tabella { margin-top: 16px; padding: 12px; border-radius: 14px; background: rgba(0,0,0,.6); }
+  .tabella h2 { margin: 0 0 8px; font-size: 16px; }
+  .tabella ul { list-style: none; margin: 0; padding: 0; }
+  .tabella li { display: grid; grid-template-columns: 116px 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.1); font-size: 14px; }
+  .tabella .tris { display: flex; gap: 3px; --cella: 36px; }
+  .tabella .tris > * { width: 36px; height: 36px; }
+  .tabella b { font-family: 'Racing Sans One', sans-serif; font-weight: 400; color: #ffd60a; font-size: 18px; }
+  .tabella small { display: block; color: #bda988; font-size: 11px; }
+
+  /* vincite */
+  .festa { position: fixed; inset: 0; z-index: 20; pointer-events: none; display: grid; place-items: center; }
+  .pioggia i { position: absolute; top: -40px; font-style: normal; animation: cade linear forwards; }
+  @keyframes cade { to { transform: translateY(115vh) rotate(720deg); } }
+  .cartello { pointer-events: auto; text-align: center; padding: 18px 26px; border-radius: 20px; background: rgba(10,6,0,.85);
+    box-shadow: 0 0 0 3px #ffd60a, 0 0 30px #ff9d00; animation: entra .45s cubic-bezier(.2,1.6,.4,1) both; }
+  .cartello .titolo { font-family: 'Racing Sans One', sans-serif; font-style: italic; font-size: 38px; line-height: 1; color: #ffd60a; text-shadow: 0 0 10px #ff9d00, 3px 3px 0 #7a2e00; }
+  .cartello .importo { font-family: 'Racing Sans One', sans-serif; font-size: 30px; color: #fff; margin-top: 6px; }
+  .cartello small { display: block; margin-top: 6px; color: #d8c9a8; }
+  @keyframes entra { from { transform: scale(.3) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .festa.super { background: radial-gradient(rgba(255,214,10,.35), rgba(0,0,0,.75)); animation: lampeggia .25s steps(2) 8; }
+  .festa.super .cartello { padding: 26px 22px; box-shadow: 0 0 0 4px #ffe58a, 0 0 0 8px #b8860b, 0 0 60px #ffcc33; }
+  .festa.super .titolo { font-size: 46px; background: linear-gradient(100deg, #8a6200, #ffe9a3 30%, #fff 38%, #ffd23f 46%, #a77800 70%, #ffe9a3);
+    background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; animation: oro 1.6s linear infinite; }
+  .festa.super .maiale { font-size: 54px; display: block; animation: vince .3s ease-in-out infinite alternate; }
+  @keyframes lampeggia { 50% { background: radial-gradient(rgba(255,122,0,.5), rgba(0,0,0,.8)); } }
+  @media (prefers-reduced-motion: reduce) { .pioggia, .luci i, .insegna h1, .s-ranch span { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="scena" aria-hidden="true">
+  <div class="sole"></div>
+  <svg class="colline" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 70 C60 30 110 40 160 60 C210 80 250 20 310 35 C350 45 380 60 400 55 L400 100 L0 100Z" fill="#4a2c18"/><path d="M0 85 C80 60 140 70 200 80 C260 90 320 60 400 72 L400 100 L0 100Z" fill="#3b2313"/></svg>
+  <svg class="recinto" viewBox="0 0 400 60" preserveAspectRatio="none">
+    <g fill="#24160b"><rect x="0" y="18" width="400" height="6"/><rect x="0" y="36" width="400" height="6"/>
+    <rect x="10" y="8" width="8" height="52"/><rect x="90" y="8" width="8" height="52"/><rect x="170" y="8" width="8" height="52"/><rect x="250" y="8" width="8" height="52"/><rect x="330" y="8" width="8" height="52"/></g>
+  </svg>
+  <svg class="pista" viewBox="0 0 400 200" preserveAspectRatio="none">
+    <path d="M-20 200 C40 120 120 100 200 110 C290 120 330 80 420 60 L420 200Z" fill="#6b4422"/>
+    <path d="M-20 200 C40 130 120 112 200 122 C290 132 330 92 420 74" fill="none" stroke="#8a5a2e" stroke-width="3" stroke-dasharray="10 8"/>
+    <g fill="#e8e1d2" stroke="#24160b" stroke-width="1"><rect x="40" y="150" width="14" height="10" rx="2"/><rect x="58" y="146" width="14" height="10" rx="2"/><rect x="300" y="100" width="14" height="10" rx="2"/></g>
+  </svg>
+</div>
+<div class="bozza">BOZZA · solo grafica · i coin qui sono finti</div>
+<main>
+  <section class="cabinato">
+    <div class="insegna">
+      <div class="luci"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <h1>RANCH SLOT</h1>
+      <p>Il saloon delle Valtinsu</p>
+      <div class="luci"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="finestra">
+      <div class="rulli" id="rulli"></div>
+      <svg class="linee" id="linee"></svg>
+    </div>
+    <div class="comandi">
+      <div>
+        <div class="display"><div><span>Saldo</span><b id="saldo">1000</b></div><div><span>Vincita</span><b id="vincita">0</b></div></div>
+        <div class="puntata"><button type="button" id="meno" aria-label="Punta meno">−</button>
+          <div class="chip" id="chip"></div><button type="button" id="piu" aria-label="Punta di più">+</button></div>
+      </div>
+      <button type="button" class="gira" id="gira">GIRA</button>
+    </div>
+    <div class="msg" id="msg">Punta da 1 a 5 coin: giocano tutte e 5 le linee</div>
+  </section>
+
+  <section class="prove">
+    <p>Per la bozza: prova le tre animazioni di vincita</p>
+    <div><button type="button" data-prova="normale">Vincita normale</button><button type="button" data-prova="grande">Vincita grande</button><button type="button" data-prova="super">Super Porco Dio</button></div>
+  </section>
+
+  <section class="tabella">
+    <h2>Vincite (puntata × …)</h2>
+    <ul id="tabella"></ul>
+    <p style="font-size:12px;color:#bda988;margin:8px 0 0">5 linee: le 3 righe e le 2 diagonali. Più linee vincenti si sommano.</p>
+  </section>
+</main>
+<div class="festa" id="festa" hidden></div>
+
+<script>
+(function () {
+  var DB = 'https://uoekkwbpqffkqvoyizna.supabase.co/storage/v1/object/public/';
+  var SOCI = [
+    ['Andrea', 4, '91e737e4-786d-4df6-bbd9-f141b300b2d4/1795604543807.jpg'], ['Daniele', 10, 'cb7ae0a2-cad8-4709-bac5-6bbb6011e76d/1796958153082.jpg'],
+    ['Ermete', 6, '090e4fe5-cbbf-4b41-8488-61f054b1e407/1795470525551.jpg'], ['Fabio', 22, '90dac192-0fb5-4b2f-996a-45325546a43c/1795343044661.jpg'],
+    ['Francesco', 5, '63bc0463-7275-4492-8461-6d3ce375f35d/1795416072393.jpg'], ['Lorenzo', 3, 'e3550be8-1f09-4923-ab4f-c5a0162fbf2d/1795523492347.jpg'],
+    ['Luca', 14, 'f9b26b7d-52da-4ff6-bb44-a536cc774830/1796938500213.jpg'], ['Stefano', 8, 'ed7c87bb-338a-4108-b717-abb7f235d4f3/1795391400108.jpg']
+  ];
+  var MOTO = DB + 'progetti/505b164a-5e3e-4c8c-bf13-0ed880372798/1795301831982.jpg';
+  // simboli e pesi (come nel calcolo: ritorno ~92%)
+  var SIMBOLI = { ranch: 2, moto: 3, casco: 4, gomma: 7, bandiera: 8 };
+  SOCI.forEach(function (s, i) { SIMBOLI['s' + i] = 1.75; });
+  var PAGA = { ranch: 100, moto: 25, casco: 10, gomma: 4, bandiera: 3 };
+  var LINEE = [[[0,0],[1,0],[2,0]], [[0,1],[1,1],[2,1]], [[0,2],[1,2],[2,2]], [[0,0],[1,1],[2,2]], [[0,2],[1,1],[2,0]]];
+
+  function html(k) {
+    if (k === 'ranch') return '<div class="s-ranch"><span>RANCH</span></div>';
+    if (k === 'moto') return '<img class="s-img" src="' + MOTO + '" alt="Valtinsu">';
+    if (k === 'casco' || k === 'gomma' || k === 'bandiera') return '<img src="img/slot/' + k + '.svg" alt="' + k + '">';
+    var s = SOCI[+k.slice(1)];
+    return '<div class="s-socio"><img src="' + DB + 'avatar/' + s[2] + '" alt="' + s[0] + '" onerror="this.outerHTML=\'<div class=ini>' + s[0][0] + '</div>\'"><b>' + s[1] + '</b></div>';
+  }
+  var chiavi = Object.keys(SIMBOLI), tot = chiavi.reduce(function (t, k) { return t + SIMBOLI[k]; }, 0);
+  function caso() { var r = Math.random() * tot; for (var i = 0; i < chiavi.length; i++) { r -= SIMBOLI[chiavi[i]]; if (r < 0) return chiavi[i]; } return chiavi[0]; }
+  function linea(a, b, c) {
+    var soc = function (x) { return x[0] === 's'; };
+    if (a === b && b === c) return PAGA[a] || 10;
+    if (soc(a) && soc(b) && soc(c)) return 1;
+    if ([a, b, c].filter(function (x) { return x === 'moto'; }).length === 2) return 2;
+    return 0;
+  }
+
+  // ---------- rulli ----------
+  var rulli = document.getElementById('rulli'), lineeSvg = document.getElementById('linee');
+  var griglia = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
+  function misura() {
+    var w = rulli.clientWidth, cella = Math.round((w - 12) / 3);
+    document.documentElement.style.setProperty('--cella', cella + 'px');
+    return cella;
+  }
+  function disegnaRulli() {
+    rulli.innerHTML = griglia.map(function (col, c) {
+      return '<div class="rullo" data-r="' + c + '"><div class="striscia">' + col.map(function (k, r) { return '<div class="cella" data-c="' + c + '-' + r + '">' + html(k) + '</div>'; }).join('') + '</div></div>';
+    }).join('');
+  }
+  misura(); disegnaRulli();
+  window.addEventListener('resize', misura);
+
+  function giraRullo(c, finale, durata) {
+    return new Promise(function (ok) {
+      var cella = misura(), rullo = rulli.children[c], n = 18 + c * 6;
+      var pezzi = []; for (var i = 0; i < n; i++) pezzi.push(caso());
+      var tutti = finale.concat(pezzi).concat(griglia[c]);   // in cima il risultato, in fondo quello di prima
+      var str = rullo.querySelector('.striscia');
+      str.innerHTML = tutti.map(function (k, r) { return '<div class="cella"' + (r < 3 ? ' data-c="' + c + '-' + r + '"' : '') + '>' + html(k) + '</div>'; }).join('');
+      var corsa = (tutti.length - 3) * cella;
+      str.style.transition = 'none'; str.style.transform = 'translateY(' + (-corsa) + 'px)';
+      rullo.classList.add('in-giro');
+      str.getBoundingClientRect();
+      str.style.transition = 'transform ' + durata + 'ms cubic-bezier(.15,.7,.25,1.04)';
+      str.style.transform = 'translateY(0)';
+      setTimeout(function () { rullo.classList.remove('in-giro'); }, durata * .8);
+      setTimeout(function () { str.innerHTML = finale.map(function (k, r) { return '<div class="cella" data-c="' + c + '-' + r + '">' + html(k) + '</div>'; }).join(''); ok(); }, durata + 30);
+    });
+  }
+
+  // ---------- puntata e saldo ----------
+  var saldo = 1000, puntata = 1, giro = false;
+  var chip = document.getElementById('chip');
+  function chipDisegna() { chip.innerHTML = [1,2,3,4,5].map(function (n) { return '<i class="' + (n <= puntata ? 'on' : '') + '">' + n + '</i>'; }).join(''); }
+  chipDisegna();
+  document.getElementById('meno').onclick = function () { if (!giro && puntata > 1) { puntata--; chipDisegna(); } };
+  document.getElementById('piu').onclick = function () { if (!giro && puntata < 5) { puntata++; chipDisegna(); } };
+
+  function evidenzia(vinte) {
+    var cella = misura(), gap = 6, w = rulli.clientWidth;
+    lineeSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + cella * 3);
+    lineeSvg.innerHTML = vinte.map(function (v) {
+      return '<polyline points="' + LINEE[v.i].map(function (p) { return (p[0] * (cella + gap) + cella / 2) + ',' + (p[1] * cella + cella / 2); }).join(' ') + '"/>';
+    }).join('');
+    var pl = lineeSvg.querySelectorAll('polyline');
+    vinte.forEach(function (v, j) {
+      setTimeout(function () {
+        pl.forEach(function (x) { x.classList.remove('on'); });
+        document.querySelectorAll('.cella.vince').forEach(function (x) { x.classList.remove('vince'); });
+        pl[j].classList.add('on');
+        LINEE[v.i].forEach(function (p) { var el = document.querySelector('[data-c="' + p[0] + '-' + p[1] + '"]'); if (el) el.classList.add('vince'); });
+        document.getElementById('msg').textContent = 'Linea ' + (v.i + 1) + ': +' + v.coin + ' coin';
+      }, j * 1100);
+    });
+    if (vinte.length > 1) setTimeout(function () {
+      pl.forEach(function (x) { x.classList.add('on'); });
+      vinte.forEach(function (v) { LINEE[v.i].forEach(function (p) { var el = document.querySelector('[data-c="' + p[0] + '-' + p[1] + '"]'); if (el) el.classList.add('vince'); }); });
+    }, vinte.length * 1100);
+  }
+  function pulisci() {
+    lineeSvg.innerHTML = '';
+    document.querySelectorAll('.cella.vince').forEach(function (x) { x.classList.remove('vince'); });
+  }
+
+  function festa(tipo, coin) {
+    var f = document.getElementById('festa');
+    var n = tipo === 'super' ? 90 : tipo === 'grande' ? 45 : 18;
+    var monete = ''; for (var i = 0; i < n; i++) {
+      monete += '<i style="left:' + (Math.random() * 100) + '%;font-size:' + (18 + Math.random() * 22) + 'px;animation-duration:' + (1.6 + Math.random() * 1.8) +
+        's;animation-delay:' + (Math.random() * (tipo === 'super' ? 2.5 : 1)) + 's">' + (Math.random() < .25 && tipo !== 'normale' ? '💵' : '🪙') + '</i>';
+    }
+    var testo = tipo === 'super' ? '<span class="maiale">🐷</span><div class="titolo">SUPER<br>PORCO DIO</div>'
+              : tipo === 'grande' ? '<div class="titolo">VINCITA<br>GRANDE!</div>' : '<div class="titolo">HAI VINTO!</div>';
+    f.className = 'festa ' + tipo;
+    f.innerHTML = '<div class="pioggia">' + monete + '</div><div class="cartello">' + testo + '<div class="importo">+' + coin + ' 🪙</div><small>tocca per continuare</small></div>';
+    f.hidden = false;
+    var via = function () { f.hidden = true; f.innerHTML = ''; };
+    f.querySelector('.cartello').onclick = via;
+    setTimeout(via, tipo === 'super' ? 6000 : tipo === 'grande' ? 4000 : 2600);
+  }
+
+  function gioca(forzata) {
+    if (giro) return;
+    if (saldo < puntata) { document.getElementById('msg').textContent = 'Coin finiti!'; return; }
+    giro = true; pulisci();
+    document.getElementById('gira').disabled = true;
+    saldo -= puntata; document.getElementById('saldo').textContent = saldo; document.getElementById('vincita').textContent = 0;
+    document.getElementById('msg').textContent = 'Gira…';
+    var nuova = forzata || [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
+    Promise.all([giraRullo(0, nuova[0], 1300), giraRullo(1, nuova[1], 1800), giraRullo(2, nuova[2], 2400)]).then(function () {
+      griglia = nuova;
+      var vinte = [], tot = 0, max = 0;
+      LINEE.forEach(function (l, i) {
+        var m = linea(griglia[l[0][0]][l[0][1]], griglia[l[1][0]][l[1][1]], griglia[l[2][0]][l[2][1]]);
+        if (m) { vinte.push({ i: i, coin: m * puntata }); tot += m * puntata; max = Math.max(max, m); }
+      });
+      saldo += tot;
+      document.getElementById('saldo').textContent = saldo; document.getElementById('vincita').textContent = tot;
+      if (tot) {
+        evidenzia(vinte);
+        festa(max >= 100 ? 'super' : (max >= 10 ? 'grande' : 'normale'), tot);
+      } else document.getElementById('msg').textContent = 'Niente questa volta. Riprova!';
+      giro = false; document.getElementById('gira').disabled = false;
+    });
+  }
+  document.getElementById('gira').onclick = function () { gioca(); };
+  document.querySelectorAll('[data-prova]').forEach(function (b) {
+    b.onclick = function () {
+      var t = b.getAttribute('data-prova');
+      var g = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
+      if (t === 'normale') { g[0][1] = 'gomma'; g[1][1] = 'gomma'; g[2][1] = 'gomma'; }
+      if (t === 'grande') { g[0][0] = 'moto'; g[1][1] = 'moto'; g[2][2] = 'moto'; g[0][2] = 's2'; g[1][2] = 's2'; g[2][2] = 'moto'; g[2][0] = 'bandiera'; }
+      if (t === 'super') { g[0][1] = 'ranch'; g[1][1] = 'ranch'; g[2][1] = 'ranch'; }
+      gioca(g);
+    };
+  });
+
+  // tabella vincite
+  var RIGHE = [
+    [['ranch','ranch','ranch'], '×100', 'SUPER PORCO DIO'], [['moto','moto','moto'], '×25', 'Vincita grande'], [['casco','casco','casco'], '×10', 'Vincita grande'],
+    [['s2','s2','s2'], '×10', 'Stesso socio · vincita grande'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×3', 'Vincita normale'],
+    [['moto','moto','bandiera'], '×2', '2 Valtinsu sulla linea'], [['s0','s4','s7'], '×1', '3 soci diversi: rimborso']
+  ];
+  document.getElementById('tabella').innerHTML = RIGHE.map(function (r) {
+    return '<li><span class="tris">' + r[0].map(html).join('') + '</span><span><small>' + r[2] + '</small></span><b>' + r[1] + '</b></li>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
