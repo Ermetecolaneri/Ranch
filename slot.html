@@ -181,6 +181,9 @@
   .h2h-n { display: flex; flex-direction: column; align-items: center; min-width: 0; color: #fff; font-weight: 700; font-size: 13px; line-height: 1.1; }
   .h2h-n b { font-family: 'Racing Sans One', sans-serif; font-weight: 400; font-size: 24px; color: #ffd60a; text-shadow: 0 0 8px #ff9d00; }
   .h2h-vs { font-family: 'Racing Sans One', sans-serif; font-style: italic; color: #ff2e63; font-size: 20px; text-shadow: 0 0 8px #ff2e63; }
+  .h2h-vinto { margin-top: 6px; text-align: center; font-family: 'Racing Sans One', sans-serif; font-size: 22px; color: #22ff55; text-shadow: 0 0 10px #22ff55;
+    background: rgba(8,8,8,.92); border-radius: 12px; padding: 4px 10px; box-shadow: 0 0 0 2px #22ff55; }
+  .h2h-vinto small { font-family: -apple-system, system-ui, sans-serif; font-size: 11px; color: #d8c9a8; text-shadow: none; margin-left: 4px; }
   .h2h-pag { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
   .h2h-pag i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.35); }
   .h2h-pag i.on { background: #ffd60a; }
@@ -492,7 +495,7 @@
         var catena = aspetta(pausa);
         (r.eventi || []).forEach(function (ev) {
           catena = catena.then(function () {
-            if (ev.tipo === 'foto_gruppo') return testaATesta(nuova);
+            if (ev.tipo === 'foto_gruppo') return testaATesta(nuova, ev);
             if (ev.tipo === 'socio_oro') return socioOro(ev.socio, ev.giri);
             if (ev.tipo === 'partenza') return partenza();
             return null;
@@ -523,7 +526,7 @@
   }
   // soci sulla stessa linea (2 o 3 diversi): girano su se stessi e mostrano la quota del testa a testa di adesso
   function quota(p) { return (1 / Math.max(p, .01)).toFixed(2).replace('.', ','); }
-  function testaATesta(gr) {
+  function testaATesta(gr, ev) {
     var L = LINEE.filter(function (l) {
       var x = l.map(function (p) { return gr[p[0]][p[1]]; });
       return x.every(function (k) { return k.indexOf('s:') === 0; }) && !(x[0] === x[1] && x[1] === x[2]);
@@ -548,11 +551,12 @@
         var pa = 1 / (1 + Math.pow(10, (b[3] - a[3]) / 400));
         box.innerHTML = '<div class="h2h-riga">' + faccia(coppie[k][0]) + '<span class="h2h-n">' + a[0] + '<b>' + quota(pa) + '</b></span>' +
           '<span class="h2h-vs">VS</span><span class="h2h-n">' + b[0] + '<b>' + quota(1 - pa) + '</b></span>' + faccia(coppie[k][1]) + '</div>' +
+          (ev && ev.vincita ? '<div class="h2h-vinto">🥊 +' + ev.vincita + ' Joint <small>quota ' + String(ev.quota).replace('.', ',') + ' × 50%</small></div>' : '') +
           (coppie.length > 1 ? '<div class="h2h-pag">' + coppie.map(function (c, j) { return '<i' + (j === k ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' : '');
         box.classList.remove('entra'); void box.offsetWidth; box.classList.add('entra');
         k++;
-        if (k < coppie.length) setTimeout(mostra, 2800);
-        else setTimeout(function () { box.classList.add('esce'); setTimeout(function () { box.remove(); ok(); }, 250); }, 3000);
+        if (k < coppie.length) setTimeout(mostra, 2000);
+        else setTimeout(function () { box.classList.add('esce'); setTimeout(function () { box.remove(); ok(); }, 250); }, 2300);
       }
       setTimeout(mostra, 450);
     });
@@ -603,8 +607,8 @@
   // tabella vincite
   var RIGHE = [
     [['luranch','luranch','luranch'], '×100', 'SUPER PORCO DIO'], [['moto','moto','moto'], '×25', 'Vincita grande'], [['casco','casco','casco'], '×10', 'Vincita grande'],
-    [['s2','s2','s2'], '×10', '👑 SOCIO D\'ORO: + 3 giri gratis'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×2', '🏁 su una riga: PARTENZA, giro turbo ×15 garantito'],
-    [['moto','moto','bandiera'], '×1', '2 Valtinsu sulla linea: rimborso'], [['s0','s4','s7'], '🥊', 'Soci sulla linea: quote del testa a testa']
+    [['s2','s2','s2'], '×10', '👑 SOCIO D\'ORO: + 3 giri gratis'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×2', '🏁 sulla riga centrale: PARTENZA, giro turbo ×15 garantito'],
+    [['s0','s4','s7'], '🥊', 'Soci diversi sulla linea: puntata × quota più alta del testa a testa × 50%']
   ];
   function tabella() {
   document.getElementById('tabella').innerHTML = RIGHE.map(function (r) {
@@ -619,7 +623,7 @@
     d.soci.forEach(function (x) { SOCIID[x.id] = [x.nome.split(' ')[0], x.numeroGara, x.foto, Number(x.rating) || 1000]; });
     SOCIK = d.soci.map(function (x) { return 's:' + x.id; });
     var ids = d.soci.map(function (x) { return 's:' + x.id; });
-    RIGHE[3][0] = [ids[0], ids[0], ids[0]]; RIGHE[7][0] = [ids[0], ids[1 % ids.length], ids[2 % ids.length]];
+    RIGHE[3][0] = [ids[0], ids[0], ids[0]]; RIGHE[6][0] = [ids[0], ids[1 % ids.length], ids[2 % ids.length]];
     saldo = d.saldo; document.getElementById('saldo').textContent = saldo;
     giriGratis = d.giriGratis || 0; turbo = (d.turbo || 0) > 0; bottone();
     griglia = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
