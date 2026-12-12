@@ -161,7 +161,7 @@ window.BetScommesse = (function () {
           '<span>' + nome1(p) + (p.giroVeloce ? ' ⏱️' : '') + '</span></span>';
       }).join('') + '</div>' +
       (finita && giro ? '<p class="muted small">⏱️ Giro più veloce: ' + esc(giro.nome) + '</p>' : '') +
-      (proposte.length ? '<h3 class="bet-h3">Da accettare</h3>' + proposte.map(function (s) { return carta(s, rigaProposta(s, io, aperta)); }).join('') : '') +
+      (proposte.length ? '<h3 class="bet-h3">Da accettare</h3>' + proposte.map(function (s) { return carta(s, rigaProposta(s, io, aperta, e.piloti)); }).join('') : '') +
       (abbinate.length ? '<h3 class="bet-h3">In gioco</h3>' + abbinate.map(function (s) { return carta(s, rigaSfida(s, io)); }).join('') : '') +
       (chiuse.length ? '<h3 class="bet-h3">Risultati</h3>' + chiuse.map(function (s) { return carta(s, rigaSfida(s, io)); }).join('') : '') +
       (aperta && !e.scommesse.length ? '<p class="muted small">Ancora nessuna scommessa: lancia tu la prima sfida.</p>' : '') +
@@ -183,16 +183,31 @@ window.BetScommesse = (function () {
     return '<li>' + UI.avatar(c.autore, 22) + '<span><b>' + nome1(c.autore) + '</b> ' + esc(c.testo) + ' <span class="muted">' + quando(c.data) + '</span></span></li>';
   }
 
-  function rigaProposta(s, io, aperta) {
+  function rigaProposta(s, io, aperta, piloti) {
     var mia = s.proponente.id === io;
     var vietata = !mia && controSe(io, s.mercato, s.soggetto, s.avversario, opposto(s.lato));
-    return '<div class="bet-proposta' + (mia ? ' mia' : '') + '">' +
-      '<div class="bet-chi">' + UI.avatar(s.proponente, 26) + '<span><b>' + nome1(s.proponente) + '</b> punta <b>' + s.posta + '</b> su «' + esc(s.frase) + '» a <b>' + quota(s.quota) + '</b></span></div>' +
-      (mia ? '<div class="bet-azione"><span class="small muted">Aspetta uno sfidante · se vinci incassi ' + coin(s.totale) + '</span>' +
+    function pil(id) { return (piloti || []).filter(function (p) { return p.id === id; })[0]; }
+    function faccia(id) { var p = pil(id); return p ? '<span class="bp-pil">' + UI.avatar(p, 58) + '<b>' + nome1(p) + '</b></span>' : ''; }
+    var duello = s.mercato === 'h2h' && s.avversario
+      ? faccia(s.soggetto) + '<span class="bp-vs">VS</span>' + faccia(s.avversario)
+      : faccia(s.soggetto) + '<span class="bp-mercato">' + (s.mercato === 'giro' ? '⏱️ Giro più veloce' : '🏆 Vincente') + '</span>';
+    var qContro = s.contro ? s.totale / s.contro : 0;
+    var lato2 = mia ? 'Lo sfidante' : 'Tu';
+    return '<div class="bp' + (mia ? ' mia' : '') + '">' +
+      '<div class="bp-testa">' + UI.avatar(s.proponente, 26) + '<span><b>' + nome1(s.proponente) + '</b> lancia la sfida</span></div>' +
+      '<div class="bp-duello">' + duello + '</div>' +
+      '<div class="bp-quote">' +
+        '<div class="bp-q"><span class="bp-chi">' + nome1(s.proponente) + '</span><span class="bp-frase">«' + esc(s.frase) + '»</span>' +
+          '<b class="bp-num">' + quota(s.quota) + '</b><span class="bp-punta">punta ' + s.posta + ' ' + UI.foglia(14) + '</span></div>' +
+        '<div class="bp-q bp-q-tu"><span class="bp-chi">' + lato2 + '</span><span class="bp-frase">«' + esc(s.fraseContro) + '»</span>' +
+          '<b class="bp-num">' + quota(qContro) + '</b><span class="bp-punta">rischia ' + s.contro + ' ' + UI.foglia(14) + '</span></div>' +
+      '</div>' +
+      '<div class="bp-palio">In palio <b>' + s.totale.toLocaleString('it-IT') + '</b> ' + UI.foglia(18) + '</div>' +
+      (mia ? '<div class="bp-attesa"><span>⏳ Aspetti uno sfidante che bilanci</span>' +
                (aperta ? '<button type="button" class="link" data-ritira="' + s.id + '">Ritira</button>' : '') + '</div>'
-           : vietata ? '<p class="small muted">Non puoi accettarla: dovresti scommettere contro te stesso.</p>'
-           : aperta ? '<button type="button" class="btn bet-accetta" data-accetta="' + s.id + '"><span>Accetta «' + esc(s.fraseContro) + '»</span>' +
-                      '<span class="small">Rischi <b>' + s.contro + '</b> · vinci <b>' + s.totale + '</b> ' + UI.foglia(14) + '</span></button>' : '') +
+           : vietata ? '<p class="bp-attesa">Non puoi accettarla: dovresti scommettere contro te stesso.</p>'
+           : aperta ? '<button type="button" class="bp-accetta" data-accetta="' + s.id + '"><span class="bp-acc-t">🤝 ACCETTA E BILANCIA</span>' +
+                      '<span class="bp-acc-s">Rischi ' + s.contro + ' → vinci ' + s.totale + ' ' + UI.foglia(14) + '</span></button>' : '') +
     '</div>';
   }
 

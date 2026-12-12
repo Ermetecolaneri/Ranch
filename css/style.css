@@ -1051,3 +1051,32 @@ body.no-scroll { overflow: hidden; }
 .bet-conto-numeri > span > span { font-size: 12px; color: var(--muted); }
 .bet-conto-numeri > span:first-child strong { font-size: 22px; }
 .bet-conto[open] > summary { margin-bottom: 4px; }
+
+/* Scommessa da accettare: riquadro bianco grande */
+.bet-card-aperta { border: 2px solid var(--accent); padding: 8px; box-shadow: 0 6px 18px rgba(255,102,0,.18); }
+.bp { background: #fff; color: #18181b; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.bp-testa { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #52525b; }
+.bp-testa b { color: #18181b; }
+.bp-duello { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 4px 0; }
+.bp-pil { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 15px; }
+.bp-pil .avatar { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--accent); }
+.bp-vs { font-size: 26px; font-weight: 900; font-style: italic; color: #ff2e63; letter-spacing: -1px; }
+.bp-mercato { font-size: 15px; font-weight: 700; color: #ff6600; }
+.bp-quote { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bp-q { border: 1.5px solid #e4e4e7; border-radius: 12px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; }
+.bp-q-tu { border-color: #ff6600; background: #fff4ec; }
+.bp-chi { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #71717a; }
+.bp-q-tu .bp-chi { color: #ff6600; }
+.bp-frase { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.bp-num { font-size: 34px; font-weight: 900; line-height: 1.05; color: #18181b; font-variant-numeric: tabular-nums; }
+.bp-q-tu .bp-num { color: #ff6600; }
+.bp-punta { font-size: 13px; color: #52525b; display: inline-flex; align-items: center; gap: 3px; }
+.bp-palio { text-align: center; font-size: 15px; color: #52525b; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.bp-palio b { font-size: 24px; color: #18181b; }
+.bp-accetta { width: 100%; border: 0; border-radius: 14px; padding: 14px 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  background: linear-gradient(135deg, #ff8a00, #ff3d00); color: #fff; box-shadow: 0 5px 0 #b32b00, 0 8px 18px rgba(255,61,0,.35); font: inherit; }
+.bp-accetta:active { transform: translateY(3px); box-shadow: 0 2px 0 #b32b00; }
+.bp-acc-t { font-size: 19px; font-weight: 900; letter-spacing: .03em; }
+.bp-acc-s { font-size: 13px; opacity: .95; display: inline-flex; align-items: center; gap: 4px; }
+.bp-attesa { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: #52525b; background: #f4f4f5; border-radius: 10px; padding: 10px 12px; }
+.bp .link { color: #ff6600; }
