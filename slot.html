@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   /* niente zoom col doppio tocco (iPhone ignora user-scalable=no) */
   *, html, body, button, .cabinato { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; min-height: 100%; }
@@ -136,6 +137,55 @@
     background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; animation: oro 1.6s linear infinite; }
   .festa.super .maiale { font-size: 54px; display: block; animation: vince .3s ease-in-out infinite alternate; }
   @keyframes lampeggia { 50% { background: radial-gradient(rgba(255,122,0,.5), rgba(0,0,0,.8)); } }
+
+  /* giri gratis e combinazioni speciali */
+  .gira small { display: block; font-size: 15px; line-height: 1; }
+  .gira.gratis { background: radial-gradient(circle at 35% 30%, #8dff7a, #2fae3a 55%, #136b1d); box-shadow: 0 6px 0 #0d4a14, 0 10px 20px rgba(0,0,0,.5), inset 0 0 0 4px #b9ff9c;
+    font-size: 21px; line-height: 1.05; animation: pulsa .8s ease-in-out infinite alternate; }
+  @keyframes pulsa { to { transform: scale(1.05); } }
+  .cabinato.turbo { animation: trema .08s linear infinite; box-shadow: 0 0 0 3px #3a3a3a, 0 0 0 6px #ffd60a, 0 0 30px #ff2e63, 0 18px 40px rgba(0,0,0,.6); }
+  .cabinato.turbo .rullo::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 14px, rgba(255,255,255,.35) 14px 16px); animation: strisce .15s linear infinite; }
+  @keyframes trema { 0% { transform: translate(0,0); } 25% { transform: translate(1px,-1px); } 50% { transform: translate(-1px,1px); } 75% { transform: translate(1px,1px); } }
+  @keyframes strisce { to { background-position: 0 32px; } }
+  .speciale { position: fixed; inset: 0; z-index: 30; display: grid; align-content: start; justify-items: center; padding-top: 130px; overflow: hidden; text-align: center; }
+  .speciale .titolo { font-family: 'Racing Sans One', sans-serif; font-style: italic; font-size: 40px; line-height: 1; color: #ffd60a; text-shadow: 0 0 10px #ff9d00, 3px 3px 0 #7a2e00; }
+  .speciale small { display: block; margin-top: 8px; color: #fff; font-weight: 700; text-shadow: 0 1px 3px #000; }
+  /* foto di gruppo */
+  .speciale.foto .flash { position: absolute; inset: 0; background: #fff; animation: flash .7s ease-out forwards; }
+  @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  .polaroid { position: relative; background: #fbf8f1; color: #1a1a1a; padding: 12px 12px 14px; border-radius: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.6);
+    animation: polaroid .6s cubic-bezier(.2,1.5,.4,1) both; transform: rotate(-4deg); }
+  @keyframes polaroid { from { transform: translateY(200px) rotate(14deg); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
+  .polaroid-facce { display: flex; gap: 6px; background: #2b2b2b; padding: 10px; border-radius: 3px; --cella: 74px; }
+  .polaroid-foto { width: 74px; height: 74px; }
+  .polaroid-foto > * { width: 100%; height: 100%; }
+  .polaroid b { display: block; margin-top: 10px; font-family: 'Racing Sans One', sans-serif; font-size: 22px; font-weight: 400; }
+  .polaroid small { color: #666; text-shadow: none; margin-top: 2px; }
+  /* socio d'oro */
+  .speciale.oro { background: radial-gradient(rgba(255,214,10,.35), rgba(0,0,0,.85) 70%); }
+  .raggi { position: absolute; left: 50%; top: 300px; width: 0; height: 0; animation: gira 6s linear infinite; }
+  .raggi i { position: absolute; left: -14px; top: -420px; width: 28px; height: 420px; transform-origin: 14px 420px; background: linear-gradient(rgba(255,214,10,0), rgba(255,214,10,.35)); }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .oro-card { position: relative; animation: entra .5s cubic-bezier(.2,1.6,.4,1) both; }
+  .corona { font-size: 54px; margin-bottom: -18px; position: relative; z-index: 2; animation: vince .4s ease-in-out infinite alternate; }
+  .oro-foto { width: 150px; height: 150px; margin: 0 auto; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 5px #ffe58a, 0 0 0 9px #b8860b, 0 0 40px #ffcc33; background: #ffe7c2; }
+  .oro-foto img, .oro-foto .ini { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 60px; font-weight: 800; color: #7a2e00; }
+  .oro-card .titolo { margin-top: 16px; background: linear-gradient(100deg, #8a6200, #ffe9a3 30%, #fff 38%, #ffd23f 46%, #a77800 70%, #ffe9a3); background-size: 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; animation: oro 1.6s linear infinite; }
+  .oro-nome { color: #fff; font-weight: 800; font-size: 20px; margin-top: 4px; }
+  .oro-giri { display: inline-block; margin-top: 12px; padding: 8px 16px; border-radius: 99px; background: #2fae3a; color: #fff; font-weight: 800; box-shadow: 0 0 16px #3fd14a; }
+  /* partenza */
+  .speciale.via { background: rgba(0,0,0,.78); }
+  .scacchi { position: absolute; left: 0; right: 0; top: 0; height: 90px; opacity: .9;
+    background: conic-gradient(#111 25%, #fff 0 50%, #111 0 75%, #fff 0) 0 0 / 30px 30px; animation: sventola 1s linear infinite; }
+  @keyframes sventola { to { background-position: 60px 0; } }
+  .semaforo { display: flex; gap: 10px; padding: 14px 18px; border-radius: 16px; background: #0b0b0b; box-shadow: 0 0 0 3px #333; margin-bottom: 18px; }
+  .semaforo i { width: 34px; height: 34px; border-radius: 50%; background: #3a0b0b; animation: rosso .01s var(--d) forwards, verde .01s 2.4s forwards; }
+  @keyframes rosso { to { background: #ff2a2a; box-shadow: 0 0 14px #ff2a2a; } }
+  @keyframes verde { to { background: #2bff5a; box-shadow: 0 0 18px #2bff5a; } }
+  .via-titolo { font-size: 72px; opacity: 0; animation: via .4s 2.4s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes via { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .cabinato.turbo, .raggi, .scacchi { animation: none !important; } }
   @media (prefers-reduced-motion: reduce) { .pioggia, .luci i, .insegna h1, .s-ranch span { animation: none !important; } }
 </style>
 </head>
@@ -189,6 +239,7 @@
   </section>
 </main>
 <div class="festa" id="festa" hidden></div>
+<div class="speciale" id="speciale" hidden></div>
 
 <script src="js/config.js?v=57"></script>
 <script>
@@ -335,39 +386,104 @@
   // Joint: la fogliolina (come nell'app)
   function foglia(px) { return '<img class="foglia" src="img/foglia.png?v=1" width="' + (px || 16) + '" height="' + (px || 16) + '" alt="" aria-hidden="true">'; }
   var msg = document.getElementById('msg');
+  var giriGratis = 0, turbo = false;
+  function bottone() {
+    var b = document.getElementById('gira');
+    b.innerHTML = giriGratis > 0 ? 'GRATIS<small>×' + giriGratis + '</small>' : 'GIRA';
+    b.classList.toggle('gratis', giriGratis > 0);
+  }
+  function aspetta(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function gioca() {
     if (giro) return;
-    if (saldo < puntata) { msg.textContent = 'Non hai abbastanza Joint.'; return; }
+    var gratisOra = giriGratis > 0;
+    if (!gratisOra && saldo < puntata) { msg.textContent = 'Non hai abbastanza Joint.'; return; }
     giro = true; pulisci();
     document.getElementById('gira').disabled = true;
     document.getElementById('vincita').textContent = 0;
-    msg.textContent = 'Gira…';
-    document.getElementById('saldo').textContent = saldo - puntata;
+    msg.textContent = turbo ? '🏁 TURBO! Giro gratis' : gratisOra ? 'Giro gratis!' : 'Gira…';
+    if (!gratisOra) document.getElementById('saldo').textContent = saldo - puntata;
+    var eraTurbo = turbo; turbo = false;
+    document.querySelector('.cabinato').classList.toggle('turbo', eraTurbo);
+    var t = eraTurbo ? [520, 680, 860] : [1300, 1800, 2400];
     rpc('bet_slot_gira', { p_k: K, p_puntata: puntata }).then(function (r) {
       var g = r.griglia, nuova = [[g[0], g[1], g[2]], [g[3], g[4], g[5]], [g[6], g[7], g[8]]];
-      return Promise.all([giraRullo(0, nuova[0], 1300), giraRullo(1, nuova[1], 1800), giraRullo(2, nuova[2], 2400)]).then(function () {
+      return Promise.all([giraRullo(0, nuova[0], t[0]), giraRullo(1, nuova[1], t[1]), giraRullo(2, nuova[2], t[2])]).then(function () {
+        document.querySelector('.cabinato').classList.remove('turbo');
         griglia = nuova;
-        saldo = r.saldo;
+        saldo = r.saldo; giriGratis = r.giriGratis || 0;
         document.getElementById('saldo').textContent = saldo; document.getElementById('vincita').textContent = r.vincita;
+        var pausa = 0;
         if (r.vincita) {
           evidenzia(r.linee.map(function (l) { return { i: l.i, coin: l.coin }; }));
           festa(r.tipo, r.vincita);
           avvisaApp();
-        } else msg.textContent = 'Niente questa volta. Riprova!';
+          pausa = r.tipo === 'super' ? 6200 : r.tipo === 'grande' ? 4200 : 2700;
+        } else msg.textContent = r.gratis ? 'Giro gratis senza premio' : 'Niente questa volta. Riprova!';
+        // poi le combinazioni speciali, una dopo l'altra
+        var catena = aspetta(pausa);
+        (r.eventi || []).forEach(function (ev) {
+          catena = catena.then(function () {
+            if (ev.tipo === 'foto_gruppo') return fotoGruppo(nuova);
+            if (ev.tipo === 'socio_oro') return socioOro(ev.socio, ev.giri);
+            if (ev.tipo === 'partenza') return partenza();
+          });
+        });
+        return catena;
       });
     }).catch(function (e) {
       document.getElementById('saldo').textContent = saldo;
       msg.textContent = e.message || 'Giro non riuscito. Riprova.';
-    }).then(function () { giro = false; document.getElementById('gira').disabled = false; });
+    }).then(function () {
+      giro = false; document.getElementById('gira').disabled = false; bottone();
+      if (giriGratis > 0) {                     // i giri gratis partono da soli
+        msg.textContent = (turbo ? '🏁 Si parte!' : '🎁 Giro gratis in arrivo…') + ' (' + giriGratis + ')';
+        setTimeout(gioca, turbo ? 300 : 1400);
+      }
+    });
   }
+
+  // ---------- combinazioni speciali ----------
+  function scena(classe, html, durata) {
+    return new Promise(function (ok) {
+      var f = document.getElementById('speciale');
+      f.className = 'speciale ' + classe; f.innerHTML = html; f.hidden = false;
+      var fatto = false, via = function () { if (fatto) return; fatto = true; f.hidden = true; f.innerHTML = ''; ok(); };
+      f.onclick = via; setTimeout(via, durata);
+    });
+  }
+  // 3 soci diversi: flash della macchina fotografica e polaroid
+  function fotoGruppo(gr) {
+    var L = LINEE.filter(function (l) {
+      var x = l.map(function (p) { return gr[p[0]][p[1]]; });
+      return x.every(function (k) { return k.indexOf('s:') === 0; }) && !(x[0] === x[1] && x[1] === x[2]);
+    })[0] || LINEE[1];
+    var facce = L.map(function (p) { return '<div class="polaroid-foto">' + html(gr[p[0]][p[1]]) + '</div>'; }).join('');
+    return scena('foto', '<div class="flash"></div><div class="polaroid"><div class="polaroid-facce">' + facce + '</div><b>📸 FOTO DI GRUPPO</b><small>il Ranch al completo</small></div>', 2600);
+  }
+  // stesso socio ×3: il socio d'oro
+  function socioOro(id, giri) {
+    var s = SOCIID[id] || ['?', '', ''];
+    var img = s[2] ? '<img src="' + DB + 'avatar/' + s[2] + '" alt="">' : '<div class="ini">' + s[0][0] + '</div>';
+    var raggi = ''; for (var i = 0; i < 12; i++) raggi += '<i style="transform:rotate(' + (i * 30) + 'deg)"></i>';
+    return scena('oro', '<div class="raggi">' + raggi + '</div><div class="oro-card"><div class="corona">👑</div><div class="oro-foto">' + img + '</div>' +
+      '<div class="titolo">SOCIO D\'ORO</div><div class="oro-nome">' + s[0] + (s[1] !== '' && s[1] != null ? ' #' + s[1] : '') + '</div>' +
+      '<div class="oro-giri">🎁 ' + giri + ' GIRI GRATIS</div></div>', 4200);
+  }
+  // 3 bandiere: semaforo di partenza e giro turbo
+  function partenza() {
+    turbo = true;
+    var luci = ''; for (var i = 0; i < 5; i++) luci += '<i style="--d:' + (i * .42) + 's"></i>';
+    return scena('via', '<div class="scacchi"></div><div class="semaforo">' + luci + '</div><div class="titolo via-titolo">VIA!</div><small>🏁 giro gratis turbo</small>', 3400);
+  }
+
   function avvisaApp() { try { parent.postMessage({ tipo: 'slot-saldo', saldo: saldo }, '*'); } catch (e) { /* fuori dall'app */ } }
 
   document.getElementById('gira').onclick = function () { gioca(); };
   // tabella vincite
   var RIGHE = [
     [['luranch','luranch','luranch'], '×100', 'SUPER PORCO DIO'], [['moto','moto','moto'], '×25', 'Vincita grande'], [['casco','casco','casco'], '×10', 'Vincita grande'],
-    [['s2','s2','s2'], '×10', 'Stesso socio · vincita grande'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×3', 'Vincita normale'],
-    [['moto','moto','bandiera'], '×2', '2 Valtinsu sulla linea'], [['s0','s4','s7'], '×1', '3 soci diversi: rimborso']
+    [['s2','s2','s2'], '×10', '👑 SOCIO D\'ORO: + 3 giri gratis'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×2', '🏁 PARTENZA: + 1 giro gratis turbo'],
+    [['moto','moto','bandiera'], '×2', '2 Valtinsu sulla linea'], [['s0','s4','s7'], '×1', '📸 FOTO DI GRUPPO: rimborso']
   ];
   function tabella() {
   document.getElementById('tabella').innerHTML = RIGHE.map(function (r) {
@@ -384,6 +500,7 @@
     var ids = d.soci.map(function (x) { return 's:' + x.id; });
     RIGHE[3][0] = [ids[0], ids[0], ids[0]]; RIGHE[7][0] = [ids[0], ids[1 % ids.length], ids[2 % ids.length]];
     saldo = d.saldo; document.getElementById('saldo').textContent = saldo;
+    giriGratis = d.giriGratis || 0; bottone();
     griglia = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
     disegnaRulli(); tabella();
     msg.textContent = 'Punta da 1 a 5 Joint: giocano tutte e 5 le linee';
