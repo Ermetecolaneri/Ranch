@@ -138,6 +138,31 @@
   .festa.super .maiale { font-size: 54px; display: block; animation: vince .3s ease-in-out infinite alternate; }
   @keyframes lampeggia { 50% { background: radial-gradient(rgba(255,122,0,.5), rgba(0,0,0,.8)); } }
 
+
+  /* partenza sulla slot: semaforo che scende sui rulli */
+  .finestra { overflow: visible; }
+  .sem-slot { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 6; pointer-events: none; display: grid; justify-items: center; align-content: start; }
+  .sem-barra { display: flex; gap: 8px; padding: 10px 14px; margin-top: -90px; border-radius: 14px; background: #070707;
+    box-shadow: 0 0 0 3px #2c2c2c, 0 10px 24px rgba(0,0,0,.7); transition: transform .45s cubic-bezier(.2,1.5,.4,1); transform: translateY(-40px); opacity: 0; }
+  .sem-slot.giu .sem-barra { transform: translateY(96px); opacity: 1; }
+  .sem-slot.su .sem-barra { transform: translateY(-60px); opacity: 0; transition: transform .25s ease-in, opacity .25s; }
+  .sem-barra i { width: 38px; height: 38px; border-radius: 50%; background: #2a0a0a; box-shadow: inset 0 -4px 8px rgba(0,0,0,.6); }
+  .sem-barra i.rosso { background: radial-gradient(circle at 40% 35%, #ff8a8a, #ff1a1a 55%, #a00000); box-shadow: 0 0 16px #ff1a1a, 0 0 30px rgba(255,0,0,.6); animation: accendi .18s ease-out; }
+  .sem-barra i.verde { background: radial-gradient(circle at 40% 35%, #c8ffcf, #22ff55 55%, #009a2a); box-shadow: 0 0 18px #22ff55, 0 0 36px rgba(0,255,80,.6); }
+  @keyframes accendi { from { transform: scale(1.35); } to { transform: scale(1); } }
+  .sem-via { margin-top: 110px; font-family: 'Racing Sans One', sans-serif; font-style: italic; font-size: 84px; line-height: 1; color: #22ff55;
+    text-shadow: 0 0 14px #22ff55, 4px 4px 0 #0a4a1a; opacity: 0; transform: scale(.2) skewX(-12deg); }
+  .sem-slot.via .sem-via { animation: viaa .65s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes viaa { 0% { opacity: 0; transform: scale(.2) skewX(-12deg); } 60% { opacity: 1; transform: scale(1.15) skewX(-12deg); } 100% { opacity: 0; transform: scale(2.4) translateX(60px) skewX(-12deg); } }
+  .cabinato.pronti .rulli { filter: brightness(.45) saturate(.6); transition: filter .3s; }
+  .cabinato.pronti .luci i { animation: none; background: #ff1a1a; box-shadow: 0 0 8px #ff1a1a; }
+  .cabinato.botto { animation: botto .18s ease-out; }
+  @keyframes botto { 0% { transform: translateY(0); } 30% { transform: translateY(3px); } 100% { transform: translateY(0); } }
+  .cabinato.lampo { animation: lampoVerde .5s ease-out; }
+  @keyframes lampoVerde { 0% { box-shadow: 0 0 0 3px #3a3a3a, 0 0 0 6px #22ff55, 0 0 60px #22ff55; } 100% { box-shadow: 0 0 0 3px #3a3a3a, 0 0 0 6px #ff7a00, 0 18px 40px rgba(0,0,0,.6); } }
+  .cabinato.turbo .luci i { animation-duration: .15s; }
+  .cabinato.turbo .insegna h1 { animation: neon .25s steps(2) infinite; }
+  .rullo.velocissimo .cella > * { filter: blur(3.5px); transform: scaleY(1.25); }
   /* giri gratis e combinazioni speciali */
   .gira small { display: block; font-size: 15px; line-height: 1; }
   .gira.gratis { background: radial-gradient(circle at 35% 30%, #8dff7a, #2fae3a 55%, #136b1d); box-shadow: 0 6px 0 #0d4a14, 0 10px 20px rgba(0,0,0,.5), inset 0 0 0 4px #b9ff9c;
@@ -306,6 +331,26 @@
   misura(); disegnaRulli();
   window.addEventListener('resize', misura);
 
+  // turbo: il rullo gira a velocità altissima fino a "ferma", poi frena sul risultato
+  function giraTurbo(c, finale, ferma) {
+    return new Promise(function (ok) {
+      var cella = misura(), rullo = rulli.children[c], str = rullo.querySelector('.striscia');
+      var giro = []; for (var i = 0; i < 12; i++) giro.push(caso());
+      var tutti = giro.concat(giro).concat(giro.slice(0, 3));
+      str.style.transition = 'none';
+      str.innerHTML = tutti.map(function (k) { return '<div class="cella">' + html(k) + '</div>'; }).join('');
+      rullo.classList.add('in-giro', 'velocissimo');
+      var giroPx = 12 * cella, inizio = performance.now(), vel = cella * (34 + c * 3) / 1000;   // celle al secondo
+      function passo(t) {
+        var dt = t - inizio, y = (dt * vel * Math.min(1, dt / 300)) % giroPx;               // accelera in 0,3 s
+        str.style.transform = 'translateY(' + (y - giroPx) + 'px)';
+        if (dt < ferma) requestAnimationFrame(passo);
+        else { rullo.classList.remove('velocissimo'); giraRullo(c, finale, 650).then(ok); }
+      }
+      requestAnimationFrame(passo);
+    });
+  }
+
   function giraRullo(c, finale, durata) {
     return new Promise(function (ok) {
       var cella = misura(), rullo = rulli.children[c], n = 18 + c * 6;
@@ -404,10 +449,12 @@
     if (!gratisOra) document.getElementById('saldo').textContent = saldo - puntata;
     var eraTurbo = turbo; turbo = false;
     document.querySelector('.cabinato').classList.toggle('turbo', eraTurbo);
-    var t = eraTurbo ? [520, 680, 860] : [1300, 1800, 2400];
+    var t = [1300, 1800, 2400];
     rpc('bet_slot_gira', { p_k: K, p_puntata: puntata }).then(function (r) {
       var g = r.griglia, nuova = [[g[0], g[1], g[2]], [g[3], g[4], g[5]], [g[6], g[7], g[8]]];
-      return Promise.all([giraRullo(0, nuova[0], t[0]), giraRullo(1, nuova[1], t[1]), giraRullo(2, nuova[2], t[2])]).then(function () {
+      var giri = eraTurbo ? [giraTurbo(0, nuova[0], 5600), giraTurbo(1, nuova[1], 6100), giraTurbo(2, nuova[2], 6600)]
+                          : [giraRullo(0, nuova[0], t[0]), giraRullo(1, nuova[1], t[1]), giraRullo(2, nuova[2], t[2])];
+      return Promise.all(giri).then(function () {
         document.querySelector('.cabinato').classList.remove('turbo');
         griglia = nuova;
         saldo = r.saldo; giriGratis = r.giriGratis || 0;
@@ -437,7 +484,7 @@
       giro = false; document.getElementById('gira').disabled = false; bottone();
       if (giriGratis > 0) {                     // i giri gratis partono da soli
         msg.textContent = (turbo ? '🏁 Si parte!' : '🎁 Giro gratis in arrivo…') + ' (' + giriGratis + ')';
-        setTimeout(gioca, turbo ? 300 : 1400);
+        setTimeout(gioca, turbo ? 0 : 1400);
       }
     });
   }
@@ -469,12 +516,36 @@
       '<div class="titolo">SOCIO D\'ORO</div><div class="oro-nome">' + s[0] + (s[1] !== '' && s[1] != null ? ' #' + s[1] : '') + '</div>' +
       '<div class="oro-giri">🎁 ' + giri + ' GIRI GRATIS</div></div>', 4200);
   }
-  // 3 bandiere: semaforo di partenza e giro turbo
+  // 3 bandiere: semaforo che scende sui rulli, 5 rossi, verde, VIA! e giro turbo
   function partenza() {
     turbo = true;
-    var luci = ''; for (var i = 0; i < 5; i++) luci += '<i style="--d:' + (i * .42) + 's"></i>';
-    return scena('via', '<div class="scacchi"></div><div class="semaforo">' + luci + '</div><div class="titolo via-titolo">VIA!</div><small>🏁 giro gratis turbo</small>', 3400);
+    var cab = document.querySelector('.cabinato'), fin = document.querySelector('.finestra');
+    var sem = document.createElement('div');
+    sem.className = 'sem-slot';
+    sem.innerHTML = '<div class="sem-barra">' + '<i></i><i></i><i></i><i></i><i></i>' + '</div><div class="sem-via">VIA!</div>';
+    fin.appendChild(sem);
+    cab.classList.add('pronti');
+    msg.textContent = '🏁 Partenza! Occhio al semaforo…';
+    var luci = sem.querySelectorAll('.sem-barra i');
+    return new Promise(function (ok) {
+      setTimeout(function () { sem.classList.add('giu'); }, 30);
+      for (var k = 0; k < 5; k++) (function (k) {
+        setTimeout(function () {
+          luci[k].classList.add('rosso');
+          cab.classList.remove('botto'); void cab.offsetWidth; cab.classList.add('botto');
+        }, 600 + k * 520);
+      })(k);
+      var verde = 600 + 5 * 520 + 380 + Math.random() * 500;   // come in F1: un attimo di suspense
+      setTimeout(function () {
+        luci.forEach(function (l) { l.classList.remove('rosso'); l.classList.add('verde'); });
+        sem.classList.add('via'); cab.classList.remove('pronti'); cab.classList.add('lampo');
+        msg.textContent = '🏁 VIA!';
+      }, verde);
+      setTimeout(function () { sem.classList.add('su'); }, verde + 650);
+      setTimeout(function () { sem.remove(); cab.classList.remove('lampo'); ok(); }, verde + 900);
+    });
   }
+
 
   function avvisaApp() { try { parent.postMessage({ tipo: 'slot-saldo', saldo: saldo }, '*'); } catch (e) { /* fuori dall'app */ } }
 
