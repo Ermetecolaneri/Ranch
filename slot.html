@@ -170,20 +170,20 @@
   .cella.ruota > * { animation: ruota .55s ease-in-out 2; }
   @keyframes ruota { from { transform: perspective(300px) rotateY(0); } to { transform: perspective(300px) rotateY(360deg); } }
   .h2h-slot { position: absolute; left: 6px; right: 6px; top: 50%; z-index: 6; transform: translateY(-50%); pointer-events: none; }
-  .h2h-riga { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 8px; border-radius: 14px;
+  .h2h-riga { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 8px; border-radius: 14px;
     background: rgba(8,8,8,.92); box-shadow: 0 0 0 2px #ff7a00, 0 0 22px rgba(255,122,0,.6); }
   .h2h-slot.entra .h2h-riga { animation: h2hEntra .35s cubic-bezier(.2,1.5,.4,1); }
   .h2h-slot.esce { opacity: 0; transition: opacity .25s; }
   @keyframes h2hEntra { from { transform: translateX(60px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
-  .h2h-f { width: 42px; height: 42px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px #ffd60a; background: #ffe7c2; display: grid; place-items: center; }
+  .h2h-f { width: 64px; height: 64px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px #ffd60a, 0 0 14px rgba(255,214,10,.6); background: #ffe7c2; display: grid; place-items: center; }
   .h2h-f img { width: 100%; height: 100%; object-fit: cover; }
-  .h2h-f .ini { color: #7a2e00; font-size: 18px; }
-  .h2h-n { display: flex; flex-direction: column; align-items: center; min-width: 0; color: #fff; font-weight: 700; font-size: 13px; line-height: 1.1; }
-  .h2h-n b { font-family: 'Racing Sans One', sans-serif; font-weight: 400; font-size: 24px; color: #ffd60a; text-shadow: 0 0 8px #ff9d00; }
-  .h2h-vs { font-family: 'Racing Sans One', sans-serif; font-style: italic; color: #ff2e63; font-size: 20px; text-shadow: 0 0 8px #ff2e63; }
-  .h2h-vinto { margin-top: 6px; text-align: center; font-family: 'Racing Sans One', sans-serif; font-size: 22px; color: #22ff55; text-shadow: 0 0 10px #22ff55;
+  .h2h-f .ini { color: #7a2e00; font-size: 28px; }
+  .h2h-n { display: flex; flex-direction: column; align-items: center; min-width: 0; color: #fff; font-weight: 700; font-size: 16px; line-height: 1.1; }
+  .h2h-n b { font-family: 'Racing Sans One', sans-serif; font-weight: 400; font-size: 36px; color: #ffd60a; text-shadow: 0 0 10px #ff9d00; }
+  .h2h-vs { font-family: 'Racing Sans One', sans-serif; font-style: italic; color: #ff2e63; font-size: 30px; text-shadow: 0 0 10px #ff2e63; }
+  .h2h-vinto { margin-top: 8px; text-align: center; font-family: 'Racing Sans One', sans-serif; font-size: 30px; color: #22ff55; text-shadow: 0 0 10px #22ff55;
     background: rgba(8,8,8,.92); border-radius: 12px; padding: 4px 10px; box-shadow: 0 0 0 2px #22ff55; }
-  .h2h-vinto small { font-family: -apple-system, system-ui, sans-serif; font-size: 11px; color: #d8c9a8; text-shadow: none; margin-left: 4px; }
+  .h2h-vinto small { font-family: -apple-system, system-ui, sans-serif; font-size: 13px; color: #d8c9a8; text-shadow: none; margin-left: 4px; }
   .h2h-pag { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
   .h2h-pag i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.35); }
   .h2h-pag i.on { background: #ffd60a; }

@@ -59,7 +59,7 @@ window.Bet = (function () {
   // la slot vive in una pagina a parte (grafica, animazioni e blocco dello zoom tutti suoi)
   var altezzaSlot = null;
   function slotMacchina(el, ctx) {
-    el.innerHTML = '<iframe class="slot-frame" title="Lu Ranch Slot" src="slot.html?v=71&k=' + encodeURIComponent(ctx.k) + '"></iframe>';
+    el.innerHTML = '<iframe class="slot-frame" title="Lu Ranch Slot" src="slot.html?v=72&k=' + encodeURIComponent(ctx.k) + '"></iframe>';
     var fr = el.querySelector('iframe');
     if (altezzaSlot) window.removeEventListener('message', altezzaSlot);
     altezzaSlot = function (e) {
