@@ -555,8 +555,8 @@
           (coppie.length > 1 ? '<div class="h2h-pag">' + coppie.map(function (c, j) { return '<i' + (j === k ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' : '');
         box.classList.remove('entra'); void box.offsetWidth; box.classList.add('entra');
         k++;
-        if (k < coppie.length) setTimeout(mostra, 2000);
-        else setTimeout(function () { box.classList.add('esce'); setTimeout(function () { box.remove(); ok(); }, 250); }, 2300);
+        if (k < coppie.length) setTimeout(mostra, 2400);
+        else setTimeout(function () { box.classList.add('esce'); setTimeout(function () { box.remove(); ok(); }, 250); }, 2700);
       }
       setTimeout(mostra, 450);
     });
