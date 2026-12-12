@@ -166,6 +166,24 @@
   .festa.turbo .cartello { box-shadow: 0 0 0 4px #22ff55, 0 0 0 8px #111, 0 0 50px #22ff55; position: relative; overflow: hidden; padding-top: 34px; }
   .festa.turbo .titolo { font-size: 54px; color: #22ff55; text-shadow: 0 0 12px #22ff55, 4px 4px 0 #0a4a1a; animation: vince .35s ease-in-out infinite alternate; }
   .scacchi-mini { position: absolute; left: 0; right: 0; top: 0; height: 22px; background: conic-gradient(#111 25%, #fff 0 50%, #111 0 75%, #fff 0) 0 0 / 22px 22px; animation: sventola .6s linear infinite; }
+  /* testa a testa sulla slot */
+  .cella.ruota > * { animation: ruota .55s ease-in-out 2; }
+  @keyframes ruota { from { transform: perspective(300px) rotateY(0); } to { transform: perspective(300px) rotateY(360deg); } }
+  .h2h-slot { position: absolute; left: 6px; right: 6px; top: 50%; z-index: 6; transform: translateY(-50%); pointer-events: none; }
+  .h2h-riga { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 8px; border-radius: 14px;
+    background: rgba(8,8,8,.92); box-shadow: 0 0 0 2px #ff7a00, 0 0 22px rgba(255,122,0,.6); }
+  .h2h-slot.entra .h2h-riga { animation: h2hEntra .35s cubic-bezier(.2,1.5,.4,1); }
+  .h2h-slot.esce { opacity: 0; transition: opacity .25s; }
+  @keyframes h2hEntra { from { transform: translateX(60px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+  .h2h-f { width: 42px; height: 42px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px #ffd60a; background: #ffe7c2; display: grid; place-items: center; }
+  .h2h-f img { width: 100%; height: 100%; object-fit: cover; }
+  .h2h-f .ini { color: #7a2e00; font-size: 18px; }
+  .h2h-n { display: flex; flex-direction: column; align-items: center; min-width: 0; color: #fff; font-weight: 700; font-size: 13px; line-height: 1.1; }
+  .h2h-n b { font-family: 'Racing Sans One', sans-serif; font-weight: 400; font-size: 24px; color: #ffd60a; text-shadow: 0 0 8px #ff9d00; }
+  .h2h-vs { font-family: 'Racing Sans One', sans-serif; font-style: italic; color: #ff2e63; font-size: 20px; text-shadow: 0 0 8px #ff2e63; }
+  .h2h-pag { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
+  .h2h-pag i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.35); }
+  .h2h-pag i.on { background: #ffd60a; }
   /* giri gratis e combinazioni speciali */
   .gira small { display: block; font-size: 15px; line-height: 1; }
   .gira.gratis { background: radial-gradient(circle at 35% 30%, #8dff7a, #2fae3a 55%, #136b1d); box-shadow: 0 6px 0 #0d4a14, 0 10px 20px rgba(0,0,0,.5), inset 0 0 0 4px #b9ff9c;
@@ -474,7 +492,7 @@
         var catena = aspetta(pausa);
         (r.eventi || []).forEach(function (ev) {
           catena = catena.then(function () {
-            if (ev.tipo === 'foto_gruppo') return fotoGruppo(nuova);
+            if (ev.tipo === 'foto_gruppo') return testaATesta(nuova);
             if (ev.tipo === 'socio_oro') return socioOro(ev.socio, ev.giri);
             if (ev.tipo === 'partenza') return partenza();
             return null;
@@ -503,14 +521,41 @@
       f.onclick = via; setTimeout(via, durata);
     });
   }
-  // 3 soci diversi: flash della macchina fotografica e polaroid
-  function fotoGruppo(gr) {
+  // soci sulla stessa linea (2 o 3 diversi): girano su se stessi e mostrano la quota del testa a testa di adesso
+  function quota(p) { return (1 / Math.max(p, .01)).toFixed(2).replace('.', ','); }
+  function testaATesta(gr) {
     var L = LINEE.filter(function (l) {
       var x = l.map(function (p) { return gr[p[0]][p[1]]; });
       return x.every(function (k) { return k.indexOf('s:') === 0; }) && !(x[0] === x[1] && x[1] === x[2]);
-    })[0] || LINEE[1];
-    var facce = L.map(function (p) { return '<div class="polaroid-foto">' + html(gr[p[0]][p[1]]) + '</div>'; }).join('');
-    return scena('foto', '<div class="flash"></div><div class="polaroid"><div class="polaroid-facce">' + facce + '</div><b>📸 FOTO DI GRUPPO</b><small>il Ranch al completo</small></div>', 2600);
+    })[0];
+    if (!L) return null;
+    var ids = [];
+    L.forEach(function (p) { var id = gr[p[0]][p[1]].slice(2); if (ids.indexOf(id) < 0) ids.push(id); });
+    var coppie = ids.length === 2 ? [[ids[0], ids[1]]] : [[ids[0], ids[1]], [ids[1], ids[2]], [ids[0], ids[2]]];
+    // le facce della linea ruotano su se stesse
+    L.forEach(function (p) { var el = document.querySelector('[data-c="' + p[0] + '-' + p[1] + '"]'); if (el) { el.classList.remove('ruota'); void el.offsetWidth; el.classList.add('ruota'); } });
+    var fin = document.querySelector('.finestra'), box = document.createElement('div');
+    box.className = 'h2h-slot';
+    fin.appendChild(box);
+    function faccia(id) {
+      var s = SOCIID[id] || ['?', '', ''];
+      return '<span class="h2h-f">' + (s[2] ? '<img src="' + DB + 'avatar/' + s[2] + '" alt="">' : '<b class="ini">' + s[0][0] + '</b>') + '</span>';
+    }
+    return new Promise(function (ok) {
+      var k = 0;
+      function mostra() {
+        var a = SOCIID[coppie[k][0]] || ['?', '', '', 1000], b = SOCIID[coppie[k][1]] || ['?', '', '', 1000];
+        var pa = 1 / (1 + Math.pow(10, (b[3] - a[3]) / 400));
+        box.innerHTML = '<div class="h2h-riga">' + faccia(coppie[k][0]) + '<span class="h2h-n">' + a[0] + '<b>' + quota(pa) + '</b></span>' +
+          '<span class="h2h-vs">VS</span><span class="h2h-n">' + b[0] + '<b>' + quota(1 - pa) + '</b></span>' + faccia(coppie[k][1]) + '</div>' +
+          (coppie.length > 1 ? '<div class="h2h-pag">' + coppie.map(function (c, j) { return '<i' + (j === k ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' : '');
+        box.classList.remove('entra'); void box.offsetWidth; box.classList.add('entra');
+        k++;
+        if (k < coppie.length) setTimeout(mostra, 1300);
+        else setTimeout(function () { box.classList.add('esce'); setTimeout(function () { box.remove(); ok(); }, 250); }, 1500);
+      }
+      setTimeout(mostra, 450);
+    });
   }
   // stesso socio ×3: il socio d'oro
   function socioOro(id, giri) {
@@ -559,7 +604,7 @@
   var RIGHE = [
     [['luranch','luranch','luranch'], '×100', 'SUPER PORCO DIO'], [['moto','moto','moto'], '×25', 'Vincita grande'], [['casco','casco','casco'], '×10', 'Vincita grande'],
     [['s2','s2','s2'], '×10', '👑 SOCIO D\'ORO: + 3 giri gratis'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×2', '🏁 su una riga: PARTENZA, giro turbo ×15 garantito'],
-    [['moto','moto','bandiera'], '×1', '2 Valtinsu sulla linea: rimborso'], [['s0','s4','s7'], '📸', 'FOTO DI GRUPPO (solo effetto)']
+    [['moto','moto','bandiera'], '×1', '2 Valtinsu sulla linea: rimborso'], [['s0','s4','s7'], '🥊', 'Soci sulla linea: quote del testa a testa']
   ];
   function tabella() {
   document.getElementById('tabella').innerHTML = RIGHE.map(function (r) {
@@ -571,7 +616,7 @@
   function altezza() { try { parent.postMessage({ tipo: 'slot-altezza', h: Math.ceil(document.querySelector('main').getBoundingClientRect().bottom + window.scrollY) }, '*'); } catch (e) { /* */ } }
   window.addEventListener('load', altezza); setInterval(altezza, 1500);
   rpc('bet_slot_home', { p_k: K }).then(function (d) {
-    d.soci.forEach(function (x) { SOCIID[x.id] = [x.nome.split(' ')[0], x.numeroGara, x.foto]; });
+    d.soci.forEach(function (x) { SOCIID[x.id] = [x.nome.split(' ')[0], x.numeroGara, x.foto, Number(x.rating) || 1000]; });
     SOCIK = d.soci.map(function (x) { return 's:' + x.id; });
     var ids = d.soci.map(function (x) { return 's:' + x.id; });
     RIGHE[3][0] = [ids[0], ids[0], ids[0]]; RIGHE[7][0] = [ids[0], ids[1 % ids.length], ids[2 % ids.length]];
