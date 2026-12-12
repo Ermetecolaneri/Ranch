@@ -163,6 +163,9 @@
   .cabinato.turbo .luci i { animation-duration: .15s; }
   .cabinato.turbo .insegna h1 { animation: neon .25s steps(2) infinite; }
   .rullo.velocissimo .cella > * { filter: blur(3.5px); transform: scaleY(1.25); }
+  .festa.turbo .cartello { box-shadow: 0 0 0 4px #22ff55, 0 0 0 8px #111, 0 0 50px #22ff55; position: relative; overflow: hidden; padding-top: 34px; }
+  .festa.turbo .titolo { font-size: 54px; color: #22ff55; text-shadow: 0 0 12px #22ff55, 4px 4px 0 #0a4a1a; animation: vince .35s ease-in-out infinite alternate; }
+  .scacchi-mini { position: absolute; left: 0; right: 0; top: 0; height: 22px; background: conic-gradient(#111 25%, #fff 0 50%, #111 0 75%, #fff 0) 0 0 / 22px 22px; animation: sventola .6s linear infinite; }
   /* giri gratis e combinazioni speciali */
   .gira small { display: block; font-size: 15px; line-height: 1; }
   .gira.gratis { background: radial-gradient(circle at 35% 30%, #8dff7a, #2fae3a 55%, #136b1d); box-shadow: 0 6px 0 #0d4a14, 0 10px 20px rgba(0,0,0,.5), inset 0 0 0 4px #b9ff9c;
@@ -411,21 +414,22 @@
     document.querySelectorAll('.cella.vince').forEach(function (x) { x.classList.remove('vince'); });
   }
 
-  function festa(tipo, coin) {
+  function festa(tipo, coin, extra) {
     var f = document.getElementById('festa');
-    var n = tipo === 'super' ? 90 : tipo === 'grande' ? 45 : 18;
+    var n = tipo === 'super' ? 90 : (tipo === 'grande' || tipo === 'turbo') ? 55 : 18;
     var monete = ''; for (var i = 0; i < n; i++) {
       monete += '<i style="left:' + (Math.random() * 100) + '%;font-size:' + (18 + Math.random() * 22) + 'px;animation-duration:' + (1.6 + Math.random() * 1.8) +
-        's;animation-delay:' + (Math.random() * (tipo === 'super' ? 2.5 : 1)) + 's">' + (Math.random() < .25 && tipo !== 'normale' ? '💵' : foglia(30)) + '</i>';
+        's;animation-delay:' + (Math.random() * (tipo === 'super' ? 2.5 : 1)) + 's">' + (Math.random() < .3 && tipo !== 'normale' ? '💵' : foglia(30)) + '</i>';
     }
-    var testo = tipo === 'super' ? '<span class="maiale">🐷</span><div class="titolo">SUPER<br>PORCO DIO</div>'
+    var testo = tipo === 'turbo' ? '<div class="scacchi-mini"></div><div class="titolo">TURBO<br>×15!</div>' + (extra ? '<small>+' + extra + ' di bonus turbo</small>' : '')
+              : tipo === 'super' ? '<span class="maiale">🐷</span><div class="titolo">SUPER<br>PORCO DIO</div>'
               : tipo === 'grande' ? '<div class="titolo">VINCITA<br>GRANDE!</div>' : '<div class="titolo">HAI VINTO!</div>';
     f.className = 'festa ' + tipo;
     f.innerHTML = '<div class="pioggia">' + monete + '</div><div class="cartello">' + testo + '<div class="importo">+' + coin + ' ' + foglia(30) + '</div><small>tocca per continuare</small></div>';
     f.hidden = false;
     var via = function () { f.hidden = true; f.innerHTML = ''; };
     f.querySelector('.cartello').onclick = via;
-    setTimeout(via, tipo === 'super' ? 6000 : tipo === 'grande' ? 4000 : 2600);
+    setTimeout(via, tipo === 'super' ? 6000 : (tipo === 'grande' || tipo === 'turbo') ? 4400 : 2600);
   }
 
   // Joint: la fogliolina (come nell'app)
@@ -457,14 +461,14 @@
       return Promise.all(giri).then(function () {
         document.querySelector('.cabinato').classList.remove('turbo');
         griglia = nuova;
-        saldo = r.saldo; giriGratis = r.giriGratis || 0;
+        saldo = r.saldo; giriGratis = r.giriGratis || 0; if (r.turboPronto) turbo = true;
         document.getElementById('saldo').textContent = saldo; document.getElementById('vincita').textContent = r.vincita;
         var pausa = 0;
         if (r.vincita) {
           evidenzia(r.linee.map(function (l) { return { i: l.i, coin: l.coin }; }));
-          festa(r.tipo, r.vincita);
+          festa(r.turbo && r.tipo !== 'super' ? 'turbo' : r.tipo, r.vincita, r.extra);
           avvisaApp();
-          pausa = r.tipo === 'super' ? 6200 : r.tipo === 'grande' ? 4200 : 2700;
+          pausa = r.tipo === 'super' ? 6200 : (r.turbo || r.tipo === 'grande') ? 4600 : 2700;
         } else msg.textContent = r.gratis ? 'Giro gratis senza premio' : 'Niente questa volta. Riprova!';
         // poi le combinazioni speciali, una dopo l'altra
         var catena = aspetta(pausa);
@@ -473,6 +477,7 @@
             if (ev.tipo === 'foto_gruppo') return fotoGruppo(nuova);
             if (ev.tipo === 'socio_oro') return socioOro(ev.socio, ev.giri);
             if (ev.tipo === 'partenza') return partenza();
+            return null;
           });
         });
         return catena;
@@ -553,8 +558,8 @@
   // tabella vincite
   var RIGHE = [
     [['luranch','luranch','luranch'], '×100', 'SUPER PORCO DIO'], [['moto','moto','moto'], '×25', 'Vincita grande'], [['casco','casco','casco'], '×10', 'Vincita grande'],
-    [['s2','s2','s2'], '×10', '👑 SOCIO D\'ORO: + 3 giri gratis'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×2', '🏁 PARTENZA: + 1 giro gratis turbo'],
-    [['moto','moto','bandiera'], '×2', '2 Valtinsu sulla linea'], [['s0','s4','s7'], '×1', '📸 FOTO DI GRUPPO: rimborso']
+    [['s2','s2','s2'], '×10', '👑 SOCIO D\'ORO: + 3 giri gratis'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×2', '🏁 sulla riga centrale: PARTENZA, giro turbo ×15 garantito'],
+    [['moto','moto','bandiera'], '×1', '2 Valtinsu sulla linea: rimborso'], [['s0','s4','s7'], '×1', '📸 FOTO DI GRUPPO: rimborso']
   ];
   function tabella() {
   document.getElementById('tabella').innerHTML = RIGHE.map(function (r) {
@@ -571,7 +576,7 @@
     var ids = d.soci.map(function (x) { return 's:' + x.id; });
     RIGHE[3][0] = [ids[0], ids[0], ids[0]]; RIGHE[7][0] = [ids[0], ids[1 % ids.length], ids[2 % ids.length]];
     saldo = d.saldo; document.getElementById('saldo').textContent = saldo;
-    giriGratis = d.giriGratis || 0; bottone();
+    giriGratis = d.giriGratis || 0; turbo = (d.turbo || 0) > 0; bottone();
     griglia = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
     disegnaRulli(); tabella();
     msg.textContent = 'Punta da 1 a 5 Joint: giocano tutte e 5 le linee';
