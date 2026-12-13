@@ -606,7 +606,7 @@
   document.getElementById('gira').onclick = function () { gioca(); };
   // tabella vincite
   var RIGHE = [
-    [['luranch','luranch','luranch'], '×100', 'SUPER PORCO DIO'], [['moto','moto','moto'], '×30', 'Vincita grande'], [['casco','casco','casco'], '×13', 'Vincita grande'],
+    [['luranch','luranch','luranch'], '×50', 'SUPER PORCO DIO'], [['luranch','luranch','gomma'], '×2', '2 LuRanch sulla stessa linea, in qualsiasi posizione'], [['moto','moto','moto'], '×30', 'Vincita grande'], [['casco','casco','casco'], '×13', 'Vincita grande'],
     [['s2','s2','s2'], '×10', '👑 SOCIO D\'ORO: + 3 giri gratis'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×2', '🏁 sulla riga centrale: PARTENZA, giro turbo ×15 garantito'],
     [['s0','s4','s7'], '🥊', 'Soci diversi sulla linea: puntata × quota più alta del testa a testa × 50%']
   ];
@@ -623,7 +623,7 @@
     d.soci.forEach(function (x) { SOCIID[x.id] = [x.nome.split(' ')[0], x.numeroGara, x.foto, Number(x.rating) || 1000]; });
     SOCIK = d.soci.map(function (x) { return 's:' + x.id; });
     var ids = d.soci.map(function (x) { return 's:' + x.id; });
-    RIGHE[3][0] = [ids[0], ids[0], ids[0]]; RIGHE[6][0] = [ids[0], ids[1 % ids.length], ids[2 % ids.length]];
+    RIGHE[4][0] = [ids[0], ids[0], ids[0]]; RIGHE[7][0] = [ids[0], ids[1 % ids.length], ids[2 % ids.length]];
     saldo = d.saldo; document.getElementById('saldo').textContent = saldo;
     giriGratis = d.giriGratis || 0; turbo = (d.turbo || 0) > 0; bottone();
     griglia = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
