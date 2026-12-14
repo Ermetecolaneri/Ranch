@@ -236,6 +236,28 @@
   @keyframes via { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { .cabinato.turbo, .raggi, .scacchi { animation: none !important; } }
   @media (prefers-reduced-motion: reduce) { .pioggia, .luci i, .insegna h1, .s-ranch span { animation: none !important; } }
+
+  /* PIT STOP e DERAPATA */
+  .pit-banner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7; pointer-events: none; text-align: center; white-space: nowrap;
+    background: rgba(20,12,4,.88); border: 2px solid #ff7a00; border-radius: 14px; padding: 8px 16px; box-shadow: 0 0 24px rgba(255,122,0,.6); animation: pitEntra .35s ease-out; }
+  .pit-banner b { display: block; font-family: 'Racing Sans One', sans-serif; font-style: italic; font-size: 30px; color: #ffd60a; text-shadow: 0 0 10px #ff9d00, 2px 2px 0 #7a2e00; }
+  .pit-banner small { display: block; color: #fff; font-size: 13px; font-weight: 700; }
+  .pit-banner.ok { border-color: #22ff55; box-shadow: 0 0 28px rgba(34,255,85,.6); }
+  .pit-banner.ko b { color: #ddd; text-shadow: none; font-size: 24px; }
+  .pit-banner.derapa b { color: #7df9ff; text-shadow: 0 0 12px #00c8ff, 2px 2px 0 #003a5c; }
+  .pit-banner.derapa { border-color: #00c8ff; box-shadow: 0 0 26px rgba(0,200,255,.6); }
+  .pit-banner.piccolo { top: -18px; transform: translate(-50%, 0) scale(.7); transition: all .35s; }
+  @keyframes pitEntra { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+  .rullo.bloccato { box-shadow: inset 0 0 0 4px #ff7a00, 0 0 16px rgba(255,122,0,.8); }
+  .rullo.bloccato::after { content: '🔧'; position: absolute; top: 4px; right: 6px; font-size: 22px; z-index: 4; filter: drop-shadow(0 1px 2px #000); }
+  .cella.coppia { animation: coppia .6s ease-in-out infinite alternate; }
+  @keyframes coppia { from { filter: brightness(1); } to { filter: brightness(1.5) drop-shadow(0 0 8px #ffd60a); } }
+  .rulli.derapando .rullo .striscia { visibility: hidden; }
+  .derapa-ov { position: absolute; inset: 0; z-index: 3; overflow: hidden; border-radius: 10px; }
+  .derapa-riga { position: absolute; left: 0; display: flex; gap: 6px; will-change: transform; }
+  .derapa-riga .cella { flex: none; }
+  .cabinato.fumo .finestra { animation: sbanda .5s ease-in-out 3; }
+  @keyframes sbanda { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-1.6deg) translateX(-4px); } 70% { transform: rotate(1.6deg) translateX(4px); } }
 </style>
 </head>
 <body>
@@ -321,7 +343,7 @@
   var SOCIID = {};   // id → [nome, numero, foto]
   var MOTO = DB + 'progetti/505b164a-5e3e-4c8c-bf13-0ed880372798/1795301831982.jpg';
   // simboli e pesi (come nel calcolo: ritorno ~92%)
-  var SIMBOLI = { luranch: 2, moto: 3, casco: 4, gomma: 7, bandiera: 8 };   // solo per i simboli che passano mentre il rullo gira
+  var SIMBOLI = { luranch: 3.75, moto: 3.5, casco: 4.5, gomma: 7, bandiera: 8 };   // solo per i simboli che passano mentre il rullo gira
   var SOCIK = [];
   var LINEE = [[[0,0],[1,0],[2,0]], [[0,1],[1,1],[2,1]], [[0,2],[1,2],[2,2]], [[0,0],[1,1],[2,2]], [[0,2],[1,1],[2,0]]];
 
@@ -484,18 +506,49 @@
         griglia = nuova;
         saldo = r.saldo; giriGratis = r.giriGratis || 0; if (r.turboPronto) turbo = true;
         document.getElementById('saldo').textContent = saldo; document.getElementById('vincita').textContent = r.vincita;
-        var pausa = 0;
-        if (r.vincita) {
+        var bonus = r.pitstop || r.derapata, catena;
+        if (!bonus) {
+          var pausa = 0;
+          if (r.vincita) {
+            evidenzia(r.linee.map(function (l) { return { i: l.i, coin: l.coin }; }));
+            festa(r.turbo && r.tipo !== 'super' ? 'turbo' : r.tipo, r.vincita, r.extra);
+            avvisaApp();
+            pausa = r.tipo === 'super' ? 6200 : (r.turbo || r.tipo === 'grande') ? 4600 : 2700;
+          } else msg.textContent = r.gratis ? 'Giro gratis senza premio' : 'Niente questa volta. Riprova!';
+          catena = aspetta(pausa);
+          (r.eventi || []).forEach(function (ev) {
+            catena = catena.then(function () {
+              if (ev.tipo === 'foto_gruppo') return testaATesta(nuova, ev);
+              if (ev.tipo === 'socio_oro') return socioOro(ev.socio, ev.giri);
+              if (ev.tipo === 'partenza') return partenza();
+              return null;
+            });
+          });
+          return catena;
+        }
+        // con PIT STOP o DERAPATA: prima il giro, poi i bonus uno dopo l'altro, la festa alla fine col totale
+        var vEl = document.getElementById('vincita');
+        vEl.textContent = r.vinciGiro || 0;
+        catena = Promise.resolve();
+        if (r.vinciGiro && r.linee.length) {
           evidenzia(r.linee.map(function (l) { return { i: l.i, coin: l.coin }; }));
+          catena = aspetta(900 + r.linee.length * 1100);
+        }
+        (r.eventi || []).forEach(function (ev) {
+          if (ev.tipo === 'foto_gruppo') catena = catena.then(function () { return testaATesta(nuova, ev); });
+        });
+        if (r.pitstop) catena = catena.then(function () { pulisci(); return pitStop(r.pitstop); })
+                                    .then(function () { vEl.textContent = (r.vinciGiro || 0) + (r.pitstop.vincita || 0); });
+        if (r.derapata) catena = catena.then(function () { pulisci(); return derapata(r.derapata); });
+        catena = catena.then(function () {
+          vEl.textContent = r.vincita;
+          if (!r.vincita) { msg.textContent = 'Niente questa volta. Riprova!'; return null; }
           festa(r.turbo && r.tipo !== 'super' ? 'turbo' : r.tipo, r.vincita, r.extra);
           avvisaApp();
-          pausa = r.tipo === 'super' ? 6200 : (r.turbo || r.tipo === 'grande') ? 4600 : 2700;
-        } else msg.textContent = r.gratis ? 'Giro gratis senza premio' : 'Niente questa volta. Riprova!';
-        // poi le combinazioni speciali, una dopo l'altra
-        var catena = aspetta(pausa);
+          return aspetta(r.tipo === 'super' ? 6200 : (r.turbo || r.tipo === 'grande') ? 4600 : 2700);
+        });
         (r.eventi || []).forEach(function (ev) {
           catena = catena.then(function () {
-            if (ev.tipo === 'foto_gruppo') return testaATesta(nuova, ev);
             if (ev.tipo === 'socio_oro') return socioOro(ev.socio, ev.giri);
             if (ev.tipo === 'partenza') return partenza();
             return null;
@@ -601,6 +654,84 @@
   }
 
 
+
+  // ---------- PIT STOP: due colonne bloccate, rigira solo la terza ----------
+  function banner(html, cls) {
+    var b = document.createElement('div'); b.className = 'pit-banner ' + (cls || ''); b.innerHTML = html;
+    document.querySelector('.finestra').appendChild(b); return b;
+  }
+  function pitStop(p) {
+    var nomi = ['prima', 'seconda', 'terza'];
+    var ban = banner('<b>🔧 PIT STOP!</b><small>bloccate due colonne, gira solo la ' + nomi[p.col] + '</small>');
+    msg.textContent = '🔧 PIT STOP! Manca un pezzo per il tris…';
+    [0, 1, 2].forEach(function (c) { if (c !== p.col) rulli.children[c].classList.add('bloccato'); });
+    LINEE[p.linea].forEach(function (q) { if (q[0] !== p.col) { var el = document.querySelector('[data-c="' + q[0] + '-' + q[1] + '"]'); if (el) el.classList.add('coppia'); } });
+    var cab = document.querySelector('.cabinato');
+    cab.classList.remove('botto'); void cab.offsetWidth; cab.classList.add('botto');
+    return aspetta(1300).then(function () {
+      var col = griglia[p.col].slice(); col[p.riga] = p.nuovo;
+      return giraRullo(p.col, col, 2300).then(function () { griglia[p.col] = col; });
+    }).then(function () {
+      document.querySelectorAll('.cella.coppia').forEach(function (x) { x.classList.remove('coppia'); });
+      if (p.vincita > 0) {
+        evidenzia([{ i: p.linea, coin: p.vincita }]);
+        ban.innerHTML = '<b>✅ TRIS AI BOX!</b><small>+' + p.vincita + ' Joint</small>'; ban.classList.add('ok');
+        msg.textContent = '🔧 Pit stop riuscito: +' + p.vincita + ' Joint';
+      } else {
+        ban.innerHTML = '<b>Niente da fare</b><small>si riparte dai box</small>'; ban.classList.add('ko');
+        msg.textContent = 'Pit stop senza tris';
+      }
+      return aspetta(p.vincita > 0 ? 2000 : 1200);
+    }).then(function () {
+      ban.remove();
+      [0, 1, 2].forEach(function (c) { rulli.children[c].classList.remove('bloccato'); });
+    });
+  }
+
+  // ---------- DERAPATA: le righe scorrono di lato e cade una griglia nuova ----------
+  function derapata(d) {
+    var g = d.griglia, nuova = [[g[0], g[1], g[2]], [g[3], g[4], g[5]], [g[6], g[7], g[8]]];
+    var cella = misura(), passo = cella + 6, cab = document.querySelector('.cabinato');
+    var ban = banner('<b>🌀 DERAPATA!</b><small>giro extra gratis</small>', 'derapa');
+    msg.textContent = '🌀 DERAPATA! Le righe sbandano…';
+    cab.classList.remove('botto'); void cab.offsetWidth; cab.classList.add('botto', 'fumo');
+    var ov = document.createElement('div'); ov.className = 'derapa-ov';
+    var durate = [];
+    for (var r = 0; r < 3; r++) {
+      var vecchia = [griglia[0][r], griglia[1][r], griglia[2][r]], arrivo = [nuova[0][r], nuova[1][r], nuova[2][r]];
+      var n = 12 + r * 5, mezzo = []; for (var i = 0; i < n; i++) mezzo.push(caso());
+      var destra = r === 1, seq = destra ? arrivo.concat(mezzo).concat(vecchia) : vecchia.concat(mezzo).concat(arrivo);
+      var corsa = (n + 3) * passo, dur = 1700 + r * 450; durate.push(dur);
+      var riga = document.createElement('div'); riga.className = 'derapa-riga';
+      riga.style.top = (r * cella) + 'px';
+      riga.innerHTML = seq.map(function (k) { return '<div class="cella" style="width:' + cella + 'px;height:' + cella + 'px">' + html(k) + '</div>'; }).join('');
+      riga.style.transform = 'translateX(' + (destra ? -corsa : 0) + 'px)';
+      riga.dataset.fine = destra ? 0 : -corsa; riga.dataset.dur = dur;
+      ov.appendChild(riga);
+    }
+    rulli.appendChild(ov); rulli.classList.add('derapando');
+    return aspetta(700).then(function () {
+      ban.classList.add('piccolo');
+      ov.querySelectorAll('.derapa-riga').forEach(function (riga) {
+        riga.getBoundingClientRect();
+        riga.style.transition = 'transform ' + riga.dataset.dur + 'ms cubic-bezier(.2,.65,.2,1.03)';
+        riga.style.transform = 'translateX(' + riga.dataset.fine + 'px)';
+      });
+      return aspetta(Math.max.apply(null, durate) + 80);
+    }).then(function () {
+      griglia = nuova; disegnaRulli(); ov.remove(); rulli.classList.remove('derapando'); cab.classList.remove('fumo');
+      cab.classList.remove('botto'); void cab.offsetWidth; cab.classList.add('botto');
+      ban.remove();
+      var catena = aspetta(200);
+      if (d.linee && d.linee.length) {
+        evidenzia(d.linee.map(function (l) { return { i: l.i, coin: l.coin }; }));
+        catena = aspetta(900 + d.linee.length * 1100);
+      } else if (!d.h2h) { msg.textContent = 'Derapata a vuoto!'; catena = aspetta(900); }
+      if (d.h2h) catena = catena.then(function () { return testaATesta(nuova, d.h2h); });
+      return catena;
+    });
+  }
+
   function avvisaApp() { try { parent.postMessage({ tipo: 'slot-saldo', saldo: saldo }, '*'); } catch (e) { /* fuori dall'app */ } }
 
   document.getElementById('gira').onclick = function () { gioca(); };
@@ -627,6 +758,11 @@
     saldo = d.saldo; document.getElementById('saldo').textContent = saldo;
     giriGratis = d.giriGratis || 0; turbo = (d.turbo || 0) > 0; bottone();
     griglia = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
+    if (d.bonus) {
+      RIGHE.push([['casco', 'casco', 'gomma'], '🔧', 'PIT STOP: 2 Valtinsu, 2 caschi o 2 facce dello stesso socio su una linea → a volte si bloccano due colonne e gira solo la terza. Se fai tris paga come sempre']);
+      RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 20) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
+      SIMBOLI = { luranch: 3, moto: 3, casco: 4, gomma: 7, bandiera: 8 };
+    }
     disegnaRulli(); tabella();
     msg.textContent = 'Punta da 1 a 5 Joint: giocano tutte e 5 le linee';
     if (d.record.length) {
