@@ -760,8 +760,8 @@
     griglia = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
     if (d.bonus) {
       RIGHE.push([['casco', 'casco', 'gomma'], '🔧', 'PIT STOP: 2 Valtinsu, 2 caschi o 2 facce dello stesso socio su una linea → a volte si bloccano due colonne e gira solo la terza. Se fai tris paga come sempre']);
-      RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 20) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
-      SIMBOLI = { luranch: 3, moto: 3, casco: 4, gomma: 7, bandiera: 8 };
+      RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 40) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
+      SIMBOLI = { luranch: 1.75, moto: 3, casco: 4, gomma: 7, bandiera: 7 };
     }
     disegnaRulli(); tabella();
     msg.textContent = 'Punta da 1 a 5 Joint: giocano tutte e 5 le linee';
