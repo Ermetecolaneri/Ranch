@@ -50,6 +50,25 @@
       var W = wrap.clientWidth, H = wrap.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr;
       var x = cv.getContext('2d'); x.scale(dpr, dpr);
+      var img = null;
+      if (opz.foto) { img = new Image(); img.src = opz.foto; }
+      function fotoPronta() { return img && img.complete && img.naturalWidth > 0; }
+      // ritratto ovale in bianco e nero, con cornice
+      function ritratto(cx, cy, rw, rh, cornice) {
+        if (!fotoPronta()) return false;
+        x.save();
+        x.beginPath(); x.ellipse(cx, cy, rw, rh, 0, 0, 6.28); x.clip();
+        var iw = img.naturalWidth, ih = img.naturalHeight, sc = Math.max(2 * rw / iw, 2 * rh / ih);
+        x.drawImage(img, cx - iw * sc / 2, cy - ih * sc / 2, iw * sc, ih * sc);
+        x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.fillRect(cx - rw, cy - rh, 2 * rw, 2 * rh);
+        x.globalCompositeOperation = 'multiply'; x.fillStyle = '#d8d8d8'; x.fillRect(cx - rw, cy - rh, 2 * rw, 2 * rh);
+        x.restore();
+        if (cornice) {
+          x.save(); x.strokeStyle = '#e8e8e8'; x.lineWidth = cornice; x.beginPath(); x.ellipse(cx, cy, rw, rh, 0, 0, 6.28); x.stroke();
+          x.strokeStyle = '#555'; x.lineWidth = Math.max(1, cornice / 3); x.beginPath(); x.ellipse(cx, cy, rw + cornice, rh + cornice, 0, 0, 6.28); x.stroke(); x.restore();
+        }
+        return true;
+      }
 
       var hz = H * 0.36, K = (H - hz) * 2 / 1.6;
       function px(X, z) { return W / 2 + X * K / z; }
@@ -172,13 +191,16 @@
           }
         });
         // in fondo: il municipio col balcone e il Presidente che saluta
-        var mz = 32, mx = px(-3, mz), mw = px(3, mz) - mx, mtop = py(9, mz), mbot = py(0, mz);
+        var mz = 26, mx = px(-3, mz), mw = px(3, mz) - mx, mtop = py(9, mz), mbot = py(0, mz);
         x.fillStyle = '#8a8a8a'; x.fillRect(mx, mtop, mw, mbot - mtop);
         x.fillStyle = '#6e6e6e'; x.beginPath(); x.moveTo(mx - 3, mtop); x.lineTo(mx + mw / 2, mtop - mw * 0.18); x.lineTo(mx + mw + 3, mtop); x.fill();
         x.fillStyle = '#ddd'; x.beginPath(); x.arc(mx + mw / 2, mtop - mw * 0.07, mw * 0.06, 0, 6.28); x.fill();
         x.strokeStyle = '#222'; x.lineWidth = 1; x.beginPath(); x.moveTo(mx + mw / 2, mtop - mw * 0.07); x.lineTo(mx + mw / 2, mtop - mw * 0.11);
         x.moveTo(mx + mw / 2, mtop - mw * 0.07); x.lineTo(mx + mw / 2 + mw * 0.03, mtop - mw * 0.06); x.stroke();
         var bal = py(4.2, mz);
+        // ritratto del Presidente sulla facciata
+        var rh0 = (py(6.6, mz) - mtop) * 0.43;
+        ritratto(mx + mw / 2, mtop + (py(6.6, mz) - mtop) * 0.5, rh0 * 0.8, rh0, Math.max(1.5, rh0 * 0.08));
         x.fillStyle = '#555'; x.fillRect(mx + mw * 0.3, bal, mw * 0.4, (mbot - mtop) * 0.06);
         x.fillStyle = '#e8e8e8'; x.fillRect(mx + mw * 0.15, py(6.6, mz), mw * 0.7, (mbot - mtop) * 0.12);
         x.fillStyle = '#111'; x.font = '900 ' + Math.max(7, (mbot - mtop) * 0.085) + 'px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -186,7 +208,7 @@
         var ph = (mbot - mtop) * 0.2, pxx = mx + mw / 2, pyy = bal;
         x.fillStyle = '#1a1a1a';
         x.fillRect(pxx - ph * 0.12, pyy - ph * 0.75, ph * 0.24, ph * 0.5);
-        x.beginPath(); x.arc(pxx, pyy - ph * 0.85, ph * 0.1, 0, 6.28); x.fill();
+        if (!ritratto(pxx, pyy - ph * 0.88, ph * 0.13, ph * 0.15, 0)) { x.beginPath(); x.arc(pxx, pyy - ph * 0.85, ph * 0.1, 0, 6.28); x.fill(); }
         var sal = Math.sin(t / 220) * 0.5;
         x.strokeStyle = '#1a1a1a'; x.lineWidth = Math.max(1.2, ph * 0.07);
         x.beginPath(); x.moveTo(pxx + ph * 0.1, pyy - ph * 0.7); x.lineTo(pxx + ph * (0.25 + sal * 0.1), pyy - ph * 1.05); x.stroke();
@@ -234,6 +256,13 @@
         x.fillStyle = 'rgba(0,0,0,' + a + ')'; x.fillRect(0, 0, W, H);
         x.save(); x.globalAlpha = a;
         var bw = Math.min(W * 0.86, 420), bh = bw * 0.62, bx = (W - bw) / 2, by = (H - bh) / 2;
+        if (titolo === 'IL PRESIDENTE' && fotoPronta()) {
+          by = H * 0.52;
+          var rr = Math.min(bw * 0.3, (by - 30) * 0.42);
+          x.fillStyle = '#ddd'; x.font = '900 ' + Math.round(bw * 0.06) + 'px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+          ritratto(W / 2, by - rr * 1.25 - 14, rr, rr * 1.22, Math.max(3, rr * 0.06));
+          x.fillText('★  ★  ★', W / 2, by - 10);
+        }
         x.strokeStyle = '#ddd'; x.lineWidth = 3; x.strokeRect(bx, by, bw, bh);
         x.lineWidth = 1; x.strokeRect(bx + 8, by + 8, bw - 16, bh - 16);
         [[bx, by], [bx + bw, by], [bx, by + bh], [bx + bw, by + bh]].forEach(function (q) { x.fillStyle = '#ddd'; x.beginPath(); x.arc(q[0], q[1], 6, 0, 6.28); x.fill(); });

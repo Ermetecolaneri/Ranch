@@ -244,6 +244,8 @@
   @media (prefers-reduced-motion: reduce) { .cabinato.turbo, .raggi, .scacchi { animation: none !important; } }
   @media (prefers-reduced-motion: reduce) { .pioggia, .luci i, .insegna h1, .s-ranch span { animation: none !important; } }
 
+  .cella.presidente-cella { animation: presidenteCella .45s ease-in-out infinite alternate; position: relative; z-index: 2; }
+  @keyframes presidenteCella { from { filter: brightness(1); box-shadow: 0 0 0 3px #ffd60a; } to { filter: brightness(1.45) drop-shadow(0 0 10px #ffd60a); box-shadow: 0 0 0 4px #fff, 0 0 22px #ffd60a; transform: scale(1.06); } }
   /* PIT STOP e DERAPATA */
   .pit-banner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7; pointer-events: none; text-align: center; white-space: nowrap;
     background: rgba(20,12,4,.88); border: 2px solid #ff7a00; border-radius: 14px; padding: 8px 16px; box-shadow: 0 0 24px rgba(255,122,0,.6); animation: pitEntra .35s ease-out; }
@@ -320,7 +322,7 @@
 <div class="speciale" id="speciale" hidden></div>
 
 <script src="js/config.js?v=57"></script>
-<script src="js/presidente.js?v=7"></script>
+<script src="js/presidente.js?v=8"></script>
 <script>
   // niente zoom col doppio tocco (anche su Safari iOS); il pizzico resta libero, così non si resta mai bloccati ingranditi
   (function () {
@@ -355,6 +357,7 @@
   var SOCIK = [];
   var LINEE = [[[0,0],[1,0],[2,0]], [[0,1],[1,1],[2,1]], [[0,2],[1,2],[2,2]], [[0,0],[1,1],[2,2]], [[0,2],[1,1],[2,0]]];
 
+  var PRESIDENTE = '090e4fe5-cbbf-4b41-8488-61f054b1e407';   // Ermete, il Presidente
   function html(k) {
     if (k === 'luranch') return '<div class="s-ranch"><img src="img/loghi/luranch.png" alt="LuRanch"></div>';
     if (k === 'moto') return '<img class="s-img" src="' + MOTO + '" alt="Valtinsu">';
@@ -549,8 +552,17 @@
                                     .then(function () { vEl.textContent = (r.vinciGiro || 0) + (r.pitstop.vincita || 0); });
         if (r.derapata) catena = catena.then(function () { pulisci(); return derapata(r.derapata); });
         if (r.presidente) catena = catena.then(function () {
-          pulisci(); msg.textContent = '★ IL PRESIDENTE! ★';
-          return window.Presidente ? Presidente.gioca(document.body, { sottotitolo: 'puntata × 5 = +' + r.presidente + ' Joint' }) : null;
+          pulisci(); msg.textContent = '★ 3 PRESIDENTI! ★';
+          // prima si illuminano le facce del Presidente sui rulli
+          var celle = document.querySelectorAll('#rulli [data-c]'), k = 's:' + PRESIDENTE;
+          griglia.forEach(function (col, c) { col.forEach(function (sim, rr) {
+            if (sim === k) { var el = document.querySelector('[data-c="' + c + '-' + rr + '"]'); if (el) el.classList.add('presidente-cella'); }
+          }); });
+          return aspetta(1600).then(function () {
+            document.querySelectorAll('.presidente-cella').forEach(function (el) { el.classList.remove('presidente-cella'); });
+            var s = SOCIID[PRESIDENTE], foto = s && s[2] ? DB + 'avatar/' + s[2] : null;
+            return window.Presidente ? Presidente.gioca(document.body, { foto: foto, sottotitolo: 'puntata × 5 = +' + r.presidente + ' Joint' }) : null;
+          });
         });
         catena = catena.then(function () {
           vEl.textContent = r.vincita;
@@ -772,7 +784,7 @@
     griglia = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
     if (d.bonus) {
       RIGHE.push([['casco', 'casco', 'gomma'], '🔧', 'PIT STOP: 2 Valtinsu, 2 caschi o 2 facce dello stesso socio su una linea → a volte si bloccano due colonne e gira solo la terza. Se fai tris paga come sempre']);
-      RIGHE.push([[], '★ ×5', 'IL PRESIDENTE: a sorpresa (circa 1 giro su 50) parte il cinegiornale del Ranch e il popolo acclama: puntata × 5']);
+      RIGHE.push([['s:' + PRESIDENTE, 's:' + PRESIDENTE, 's:' + PRESIDENTE], '★ ×5', 'IL PRESIDENTE: 3 o più facce del Presidente in qualsiasi punto dei rulli → parte il cinegiornale del Ranch e il popolo acclama: puntata × 5']);
       RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 17) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
       SIMBOLI = { luranch: 1.25, moto: 3, casco: 4, gomma: 7, bandiera: 7.6 };
     }
