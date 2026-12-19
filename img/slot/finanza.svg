@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="cal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8b8e7a"/>
+      <stop offset="1" stop-color="#5c5f4d"/>
+    </linearGradient>
+    <linearGradient id="vis" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3a3a"/>
+      <stop offset=".5" stop-color="#0d0d0d"/>
+      <stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3a0"/>
+      <stop offset=".5" stop-color="#f5c400"/>
+      <stop offset="1" stop-color="#b88a00"/>
+    </linearGradient>
+    <radialGradient id="ombra" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="50" cy="86" rx="40" ry="7" fill="url(#ombra)"/>
+  <!-- calotta -->
+  <path d="M10 46 C10 28 32 18 50 18 C68 18 90 28 90 46 L84 58 L16 58 Z" fill="url(#cal)" stroke="#33352a" stroke-width="2"/>
+  <path d="M22 34 C32 26 46 24 56 25" fill="none" stroke="#b4b7a2" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <!-- fascia -->
+  <path d="M16 56 L84 56 L82 68 L18 68 Z" fill="#3f4233" stroke="#2a2c22" stroke-width="2"/>
+  <!-- cordone dorato -->
+  <path d="M20 66 C35 70 65 70 80 66" fill="none" stroke="url(#oro)" stroke-width="3"/>
+  <circle cx="21" cy="66" r="2.6" fill="url(#oro)"/><circle cx="79" cy="66" r="2.6" fill="url(#oro)"/>
+  <!-- visiera -->
+  <path d="M16 68 C26 80 74 80 84 68 C78 76 22 76 16 68 Z" fill="url(#vis)"/>
+  <path d="M16 68 C28 84 72 84 84 68 C74 78 26 78 16 68 Z" fill="url(#vis)" stroke="#000" stroke-width="1.5"/>
+  <path d="M30 76 C42 79 58 79 70 76" fill="none" stroke="#666" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+  <!-- fiamma gialla stilizzata -->
+  <ellipse cx="50" cy="49" rx="7" ry="6" fill="url(#oro)" stroke="#8a6400" stroke-width="1"/>
+  <path d="M50 22 C56 30 58 34 54 40 C57 38 58 35 58 33 C62 38 60 44 54 46 L46 46 C40 44 38 38 42 33 C42 35 43 38 46 40 C42 34 44 29 50 22 Z" fill="url(#oro)" stroke="#8a6400" stroke-width="1"/>
+</svg>

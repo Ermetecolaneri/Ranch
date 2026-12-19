@@ -408,7 +408,7 @@
     if (k === 'moto') return '<img class="s-img" src="' + MOTO + '" alt="Valtinsu">';
     if (k === 'casco' || k === 'gomma') return '<img class="s-foto" src="img/slot/' + k + '.png" alt="' + k + '">';
     if (k === 'bandiera') return '<img src="img/slot/bandiera.svg" alt="bandiera">';
-    if (k === 'sasso') return '<img src="img/slot/sasso.svg?v=1" alt="sasso">';
+    if (k === 'sasso') return '<img src="img/slot/finanza.svg?v=1" alt="Finanza">';
     var s = SOCIID[k.slice(2)] || ['?', '', ''];
     return '<div class="s-socio">' + (s[2] ? '<img src="' + DB + 'avatar/' + s[2] + '" alt="' + s[0] + '" onerror="this.outerHTML=\'<div class=ini>' + s[0][0] + '</div>\'">' : '<div class="ini">' + s[0][0] + '</div>') + (s[1] !== '' && s[1] != null ? '<b>' + s[1] + '</b>' : '') + '</div>';
   }
@@ -863,7 +863,7 @@
       RIGHE.push([['s:' + PRESIDENTE, 's:' + PRESIDENTE, 's:' + PRESIDENTE], '★ ×4', 'IL PRESIDENTE: 3 o più facce del Presidente in qualsiasi punto dei rulli → parte il cinegiornale del Ranch e il popolo acclama: puntata × 4']);
       RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 65) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
       SIMBOLI = { luranch: 1.25, moto: 2.5, casco: 3.5, gomma: 7, bandiera: 7.6, sasso: 2.2 };
-      RIGHE.push([['sasso', 'sasso', 'sasso'], '—', 'Sasso in pista: non paga niente']);
+      RIGHE.push([['sasso', 'sasso', 'sasso'], '—', 'Arriva la Finanza: non paga niente']);
     }
     disegnaRulli(); tabella();
     msg.textContent = 'Punta da 1 a 5 Joint, o 10 con la foglia d\'oro: giocano tutte e 5 le linee';
