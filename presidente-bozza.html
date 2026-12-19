@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bozza bonus IL PRESIDENTE</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #eee; font-family: Georgia, serif; }
+  .centro { height: 100%; display: grid; place-items: center; text-align: center; padding: 24px; box-sizing: border-box; }
+  h1 { font-size: 34px; margin: 0 0 8px; letter-spacing: .04em; }
+  p { color: #aaa; margin: 0 0 28px; font-style: italic; }
+  button { font: 900 20px Georgia, serif; padding: 18px 28px; border-radius: 14px; border: 2px solid #ddd; background: #222; color: #fff; }
+  small { display: block; margin-top: 18px; color: #777; }
+</style>
+</head>
+<body>
+  <div class="centro"><div>
+    <h1>★ IL PRESIDENTE ★</h1>
+    <p>bozza del nuovo bonus della slot</p>
+    <button type="button" id="via">▶ Guarda con l'audio</button>
+    <small>tocca lo schermo per chiudere</small>
+  </div></div>
+  <script src="js/presidente.js?v=1"></script>
+  <script>
+    document.getElementById('via').onclick = function () { Presidente.gioca(document.body); };
+  </script>
+</body>
+</html>
