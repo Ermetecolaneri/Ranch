@@ -1,0 +1,1 @@
+-- Annulla la modifica precedente: jackpot di nuovo solo con 3 LuRanch sulla riga centrale, senza tetto (applicata via MCP)
