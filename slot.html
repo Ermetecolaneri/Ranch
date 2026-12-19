@@ -652,12 +652,13 @@
   // ---------- JACKPOT ----------
   var jpValore = null;
   function jackpotMostra(v, anima) {
-    v = Math.floor(Number(v) || 0);
+    v = Math.floor((Number(v) || 0) * 10) / 10;
     var el = document.getElementById('jp'), box = document.getElementById('jackpot');
-    if (!anima || jpValore == null || v === jpValore) { el.textContent = v.toLocaleString('it-IT'); jpValore = v; return; }
+    function fmt(n) { return n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+    if (!anima || jpValore == null || v === jpValore) { el.textContent = fmt(v); jpValore = v; return; }
     var da = jpValore, t0 = performance.now(); jpValore = v;
     box.classList.remove('sale'); void box.offsetWidth; box.classList.add('sale');
-    (function passo(t) { var k = Math.min(1, (t - t0) / 600); el.textContent = Math.round(da + (v - da) * k).toLocaleString('it-IT'); if (k < 1) requestAnimationFrame(passo); })(t0);
+    (function passo(t) { var k = Math.min(1, (t - t0) / 600); el.textContent = fmt(Math.round((da + (v - da) * k) * 10) / 10); if (k < 1) requestAnimationFrame(passo); })(t0);
   }
   function jackpotAggiorna() { rpc('bet_slot_jackpot', { p_k: K }).then(function (j) { jackpotMostra(j.importo, true); }).catch(function () {}); }
   function jackpotVinto(somma) {
@@ -858,7 +859,7 @@
     giriGratis = d.giriGratis || 0; turbo = (d.turbo || 0) > 0; bottone();
     griglia = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
     if (d.bonus) {
-      RIGHE.unshift([['luranch', 'luranch', 'luranch'], '💰', 'JACKPOT: 3 LuRanch sulla riga centrale → vinci tutto il montepremi (cresce col 10% di ogni puntata e di 1 Joint all\'ora)']);
+      RIGHE.unshift([['luranch', 'luranch', 'luranch'], '💰', 'JACKPOT: 3 LuRanch sulla riga centrale → vinci tutto il montepremi (cresce con lo 0,8% di ogni puntata e di 1 Joint all\'ora)']);
       RIGHE.push([['casco', 'casco', 'gomma'], '🔧', 'PIT STOP: 2 Valtinsu, 2 caschi o 2 facce dello stesso socio su una linea → a volte si bloccano due colonne e gira solo la terza. Se fai tris paga come sempre']);
       RIGHE.push([['s:' + PRESIDENTE, 's:' + PRESIDENTE, 's:' + PRESIDENTE], '★ ×4', 'IL PRESIDENTE: 3 o più facce del Presidente in qualsiasi punto dei rulli → parte il cinegiornale del Ranch e il popolo acclama: puntata × 4']);
       RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 65) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
