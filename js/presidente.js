@@ -11,18 +11,26 @@
   function scegli(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
   // ---------------- musica: marcetta originale (audio/presidente.mp3, suona anche in silenzioso) ----------------
-  function musica() {
-    var au = null;
+  var AUDIO = 'audio/presidente.mp3?v=4', au = null, inUso = false;
+  // da chiamare dentro un tocco dell'utente: sblocca l'audio su iPhone per farlo partire dopo
+  function prepara() {
+    if (au) return;
     try {
-      au = new Audio('audio/presidente.mp3?v=4');
-      au.setAttribute('playsinline', ''); au.preload = 'auto';
-      var pr = au.play(); if (pr && pr.catch) pr.catch(function () {});
+      au = new Audio(AUDIO); au.setAttribute('playsinline', ''); au.preload = 'auto'; au.muted = true;
+      var pr = au.play();
+      var ferma = function () { if (inUso) return; try { au.pause(); au.currentTime = 0; au.muted = false; } catch (e) {} };
+      if (pr && pr.then) pr.then(ferma, function () { au.muted = false; }); else ferma();
     } catch (e) { au = null; }
+  }
+  function musica() {
+    inUso = true;
+    if (!au) prepara();
+    try { au.muted = false; au.volume = 1; au.currentTime = 0; var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
     return {
       ferma: function () {
         if (!au) return;
         var v = 1, k = setInterval(function () { v -= 0.1; try { au.volume = Math.max(0, v); } catch (e) {} if (v <= 0) { clearInterval(k); au.pause(); } }, 60);
-        setTimeout(function () { try { au.pause(); } catch (e) {} }, 900);
+        setTimeout(function () { try { au.pause(); au.volume = 1; } catch (e) {} inUso = false; }, 900);
       }
     };
   }
@@ -35,7 +43,8 @@
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var wrap = document.createElement('div');
       wrap.className = 'presidente';
-      wrap.style.cssText = 'position:fixed;inset:0;z-index:60;background:#000;overflow:hidden;touch-action:none';
+      var alt = Math.min(window.innerHeight, Math.round(window.innerWidth * 1.9));
+      wrap.style.cssText = 'position:fixed;left:0;right:0;top:0;height:' + alt + 'px;z-index:60;background:#000;overflow:hidden;touch-action:none';
       var cv = document.createElement('canvas'); cv.style.cssText = 'width:100%;height:100%;display:block';
       wrap.appendChild(cv); (box || document.body).appendChild(wrap);
       var W = wrap.clientWidth, H = wrap.clientHeight;
@@ -298,5 +307,5 @@
     });
   }
 
-  window.Presidente = { gioca: gioca, musica: musica };
+  window.Presidente = { gioca: gioca, prepara: prepara };
 })();

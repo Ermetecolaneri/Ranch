@@ -320,6 +320,7 @@
 <div class="speciale" id="speciale" hidden></div>
 
 <script src="js/config.js?v=57"></script>
+<script src="js/presidente.js?v=7"></script>
 <script>
   // niente zoom col doppio tocco (anche su Safari iOS); il pizzico resta libero, così non si resta mai bloccati ingranditi
   (function () {
@@ -513,7 +514,7 @@
         griglia = nuova;
         saldo = r.saldo; giriGratis = r.giriGratis || 0; if (r.turboPronto) turbo = true;
         document.getElementById('saldo').textContent = saldo; document.getElementById('vincita').textContent = r.vincita;
-        var bonus = r.pitstop || r.derapata, catena;
+        var bonus = r.pitstop || r.derapata || r.presidente, catena;
         if (!bonus) {
           var pausa = 0;
           if (r.vincita) {
@@ -547,6 +548,10 @@
         if (r.pitstop) catena = catena.then(function () { pulisci(); return pitStop(r.pitstop); })
                                     .then(function () { vEl.textContent = (r.vinciGiro || 0) + (r.pitstop.vincita || 0); });
         if (r.derapata) catena = catena.then(function () { pulisci(); return derapata(r.derapata); });
+        if (r.presidente) catena = catena.then(function () {
+          pulisci(); msg.textContent = '★ IL PRESIDENTE! ★';
+          return window.Presidente ? Presidente.gioca(document.body, { sottotitolo: 'puntata × 5 = +' + r.presidente + ' Joint' }) : null;
+        });
         catena = catena.then(function () {
           vEl.textContent = r.vincita;
           if (!r.vincita) { msg.textContent = 'Niente questa volta. Riprova!'; return null; }
@@ -741,7 +746,7 @@
 
   function avvisaApp() { try { parent.postMessage({ tipo: 'slot-saldo', saldo: saldo }, '*'); } catch (e) { /* fuori dall'app */ } }
 
-  document.getElementById('gira').onclick = function () { gioca(); };
+  document.getElementById('gira').onclick = function () { try { if (window.Presidente) Presidente.prepara(); } catch (e) {} gioca(); };
   // tabella vincite
   var RIGHE = [
     [['luranch','luranch','luranch'], '×50', 'SUPER PORCO DIO'], [['luranch','luranch','gomma'], '×2', '2 LuRanch sulla stessa linea, in qualsiasi posizione'], [['moto','moto','moto'], '×30', 'Vincita grande'], [['casco','casco','casco'], '×13', 'Vincita grande'],
@@ -767,6 +772,7 @@
     griglia = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
     if (d.bonus) {
       RIGHE.push([['casco', 'casco', 'gomma'], '🔧', 'PIT STOP: 2 Valtinsu, 2 caschi o 2 facce dello stesso socio su una linea → a volte si bloccano due colonne e gira solo la terza. Se fai tris paga come sempre']);
+      RIGHE.push([[], '★ ×5', 'IL PRESIDENTE: a sorpresa (circa 1 giro su 50) parte il cinegiornale del Ranch e il popolo acclama: puntata × 5']);
       RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 17) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
       SIMBOLI = { luranch: 1.25, moto: 3, casco: 4, gomma: 7, bandiera: 7.6 };
     }
