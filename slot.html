@@ -271,6 +271,25 @@
 
   .cella.presidente-cella { animation: presidenteCella .45s ease-in-out infinite alternate; position: relative; z-index: 2; }
   @keyframes presidenteCella { from { filter: brightness(1); box-shadow: 0 0 0 3px #ffd60a; } to { filter: brightness(1.45) drop-shadow(0 0 10px #ffd60a); box-shadow: 0 0 0 4px #fff, 0 0 22px #ffd60a; transform: scale(1.06); } }
+  .jackpot { position: relative; margin: 6px 10px 0; padding: 6px 12px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: linear-gradient(180deg, #2a1600, #0d0700); border: 2px solid #ffd60a; box-shadow: 0 0 14px rgba(255,214,10,.45), inset 0 0 12px rgba(255,160,0,.25); overflow: hidden; }
+  .jackpot::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 45%, transparent 60%); background-size: 250% 100%; animation: jpLuce 3s linear infinite; }
+  @keyframes jpLuce { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+  .jp-t { font-family: 'Racing Sans One', sans-serif; font-style: italic; color: #ffd60a; font-size: 18px; letter-spacing: .05em; text-shadow: 0 0 8px #ff9d00; }
+  .jackpot b { font-family: 'Racing Sans One', sans-serif; font-weight: 400; font-size: 30px; color: #fff; text-shadow: 0 0 10px #ffd60a, 0 2px 0 #7a2e00; font-variant-numeric: tabular-nums; }
+  .jackpot.sale b { animation: jpSale .5s ease-out; }
+  @keyframes jpSale { 50% { transform: scale(1.18); color: #ffe066; } }
+  .jp-f img { width: 22px; height: 22px; vertical-align: middle; }
+  .speciale.jackpot-win { background: radial-gradient(circle at 50% 40%, rgba(255,214,10,.45), rgba(0,0,0,.92) 70%); }
+  .jp-card { position: relative; z-index: 2; text-align: center; padding-top: 120px; }
+  .jp-card .jp-titolo { font-family: 'Racing Sans One', sans-serif; font-style: italic; font-size: 64px; line-height: 1; color: transparent;
+    background: linear-gradient(100deg, #8a6200, #ffe9a3 30%, #fff 38%, #ffd23f 46%, #a77800 70%, #ffe9a3); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text;
+    animation: oro 1.2s linear infinite, jpBotto .7s cubic-bezier(.2,1.6,.4,1) both; filter: drop-shadow(0 4px 0 #5a3a00) drop-shadow(0 0 20px #ffb300); }
+  @keyframes jpBotto { from { transform: scale(4) rotate(-15deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .jp-card .jp-chi { margin-top: 10px; color: #fff; font-weight: 800; font-size: 18px; }
+  .jp-card .jp-somma { margin-top: 8px; font-family: 'Racing Sans One', sans-serif; font-size: 58px; color: #22ff55; text-shadow: 0 0 18px #22ff55, 0 3px 0 #064; }
+  .jp-moneta { position: absolute; top: -40px; font-size: 30px; animation: cade linear forwards; z-index: 1; }
+  @keyframes cade { to { transform: translateY(110vh) rotate(720deg); } }
   /* PIT STOP e DERAPATA */
   .pit-banner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7; pointer-events: none; text-align: center; white-space: nowrap;
     background: rgba(20,12,4,.88); border: 2px solid #ff7a00; border-radius: 14px; padding: 8px 16px; box-shadow: 0 0 24px rgba(255,122,0,.6); animation: pitEntra .35s ease-out; }
@@ -315,6 +334,7 @@
       <h1>LU RANCH SLOT</h1>
       <div class="luci"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
+    <div class="jackpot" id="jackpot" hidden><span class="jp-t">💰 JACKPOT</span><b id="jp">300</b><span class="jp-f"></span></div>
     <div class="finestra">
       <div class="rulli" id="rulli"></div>
       <svg class="linee" id="linee"></svg>
@@ -541,8 +561,9 @@
         document.querySelector('.cabinato').classList.remove('turbo');
         griglia = nuova;
         saldo = r.saldo; giriGratis = r.giriGratis || 0; if (r.turboPronto) turbo = true;
+        if (r.jackpotValore != null && !r.jackpot) jackpotMostra(r.jackpotValore, true);
         document.getElementById('saldo').textContent = saldo; document.getElementById('vincita').textContent = r.vincita;
-        var bonus = r.pitstop || r.derapata || r.presidente || (r.eventi || []).some(function (e) { return e.tipo === 'foto_gruppo'; }), catena;
+        var bonus = r.pitstop || r.derapata || r.presidente || r.jackpot || (r.eventi || []).some(function (e) { return e.tipo === 'foto_gruppo'; }), catena;
         if (!bonus) {
           var pausa = 0;
           if (r.vincita) {
@@ -576,6 +597,7 @@
         if (r.pitstop) catena = catena.then(function () { pulisci(); return pitStop(r.pitstop); })
                                     .then(function () { vEl.textContent = (r.vinciGiro || 0) + (r.pitstop.vincita || 0); });
         if (r.derapata) catena = catena.then(function () { pulisci(); return derapata(r.derapata); });
+        if (r.jackpot) catena = catena.then(function () { pulisci(); return jackpotVinto(r.jackpot); }).then(function () { jackpotMostra(r.jackpotValore, true); });
         if (r.presidente) catena = catena.then(function () {
           pulisci(); msg.textContent = '★ 3 PRESIDENTI! ★';
           // prima si illuminano le facce del Presidente sui rulli
@@ -626,6 +648,24 @@
       f.onclick = via; setTimeout(via, durata);
     });
   }
+  // ---------- JACKPOT ----------
+  var jpValore = null;
+  function jackpotMostra(v, anima) {
+    v = Math.floor(Number(v) || 0);
+    var el = document.getElementById('jp'), box = document.getElementById('jackpot');
+    if (!anima || jpValore == null || v === jpValore) { el.textContent = v.toLocaleString('it-IT'); jpValore = v; return; }
+    var da = jpValore, t0 = performance.now(); jpValore = v;
+    box.classList.remove('sale'); void box.offsetWidth; box.classList.add('sale');
+    (function passo(t) { var k = Math.min(1, (t - t0) / 600); el.textContent = Math.round(da + (v - da) * k).toLocaleString('it-IT'); if (k < 1) requestAnimationFrame(passo); })(t0);
+  }
+  function jackpotAggiorna() { rpc('bet_slot_jackpot', { p_k: K }).then(function (j) { jackpotMostra(j.importo, true); }).catch(function () {}); }
+  function jackpotVinto(somma) {
+    var monete = ''; for (var i = 0; i < 40; i++) monete += '<i class="jp-moneta" style="left:' + Math.round(Math.random() * 100) + '%;animation-duration:' + (1.6 + Math.random() * 2).toFixed(2) + 's;animation-delay:' + (Math.random() * 3).toFixed(2) + 's">' + (Math.random() < 0.5 ? '💰' : '🪙') + '</i>';
+    var p = scena('jackpot-win', monete + '<div class="jp-card"><div class="jp-titolo">JACKPOT!</div><div class="jp-chi">HAI SBANCATO LA SLOT</div><div class="jp-somma" id="jp-somma">0</div><div class="jp-chi">Joint</div></div>', 7000);
+    var el = document.getElementById('jp-somma'), t0 = performance.now();
+    (function passo(t) { var k = Math.min(1, (t - t0) / 3500); if (el) el.textContent = '+' + Math.round(somma * k).toLocaleString('it-IT'); if (k < 1) requestAnimationFrame(passo); })(t0);
+    return p;
+  }
   // soci sulla stessa linea (2 o 3 diversi): girano su se stessi e mostrano la quota del testa a testa di adesso
   function quota(p) { return (1 / Math.max(p, .01)).toFixed(2).replace('.', ','); }
   function testaATesta(gr, ev) {
@@ -657,7 +697,7 @@
           '<div class="h2h-arena">' + lato(sf.a, quota(1 / qa), aTop, 'sx') +
           '<div class="h2h-centro"><i class="h2h-lampo"></i><span class="h2h-vs">VS</span></div>' +
           lato(sf.b, quota(1 / qb), !aTop, 'dx') + '</div>' +
-          '<div class="h2h-vinto">+' + sf.vincita + ' <small>Joint · quota ' + String(sf.quota).replace('.', ',') + ' × 32%</small></div>';
+          '<div class="h2h-vinto">+' + sf.vincita + ' <small>Joint · quota ' + String(sf.quota).replace('.', ',') + ' × 25%</small></div>';
         box.classList.remove('entra'); void box.offsetWidth; box.classList.add('entra');
         var cab = document.querySelector('.cabinato');
         setTimeout(function () { cab.classList.remove('botto'); void cab.offsetWidth; cab.classList.add('botto'); }, 900);
@@ -796,7 +836,7 @@
   var RIGHE = [
     [['luranch','luranch','luranch'], '×50', 'SUPER PORCO DIO'], [['luranch','luranch','gomma'], '×2', '2 LuRanch sulla stessa linea, in qualsiasi posizione'], [['moto','moto','moto'], '×30', 'Vincita grande'], [['casco','casco','casco'], '×13', 'Vincita grande'],
     [['s2','s2','s2'], '×10', '👑 SOCIO D\'ORO: + 3 giri gratis'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×2', '🏁 sulla riga centrale: PARTENZA, giro turbo ×15 garantito'],
-    [['s0','s4','s7'], '🥊', '3 soci tutti diversi su una linea: puntata × quota più alta della sfida × 32%. Paga ogni linea']
+    [['s0','s4','s7'], '🥊', '3 soci tutti diversi su una linea: puntata × quota più alta della sfida × 25%. Paga ogni linea']
   ];
   function tabella() {
   document.getElementById('tabella').innerHTML = RIGHE.map(function (r) {
@@ -813,12 +853,14 @@
     var ids = d.soci.map(function (x) { return 's:' + x.id; });
     RIGHE[4][0] = [ids[0], ids[0], ids[0]]; RIGHE[7][0] = [ids[0], ids[1 % ids.length], ids[2 % ids.length]];
     saldo = d.saldo; document.getElementById('saldo').textContent = saldo;
+    if (d.jackpot != null) { document.getElementById('jackpot').hidden = false; document.querySelector('.jp-f').innerHTML = foglia(22); jackpotMostra(d.jackpot, false); setInterval(jackpotAggiorna, 20000); }
     giriGratis = d.giriGratis || 0; turbo = (d.turbo || 0) > 0; bottone();
     griglia = [[caso(), caso(), caso()], [caso(), caso(), caso()], [caso(), caso(), caso()]];
     if (d.bonus) {
+      RIGHE.unshift([['luranch', 'luranch', 'luranch'], '💰', 'JACKPOT: 3 LuRanch sulla riga centrale → vinci tutto il montepremi (cresce col 10% di ogni puntata e di 1 Joint all\'ora)']);
       RIGHE.push([['casco', 'casco', 'gomma'], '🔧', 'PIT STOP: 2 Valtinsu, 2 caschi o 2 facce dello stesso socio su una linea → a volte si bloccano due colonne e gira solo la terza. Se fai tris paga come sempre']);
-      RIGHE.push([['s:' + PRESIDENTE, 's:' + PRESIDENTE, 's:' + PRESIDENTE], '★ ×5', 'IL PRESIDENTE: 3 o più facce del Presidente in qualsiasi punto dei rulli → parte il cinegiornale del Ranch e il popolo acclama: puntata × 5']);
-      RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 33) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
+      RIGHE.push([['s:' + PRESIDENTE, 's:' + PRESIDENTE, 's:' + PRESIDENTE], '★ ×4', 'IL PRESIDENTE: 3 o più facce del Presidente in qualsiasi punto dei rulli → parte il cinegiornale del Ranch e il popolo acclama: puntata × 4']);
+      RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 50) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
       SIMBOLI = { luranch: 1.25, moto: 3, casco: 4, gomma: 7, bandiera: 7.6 };
     }
     disegnaRulli(); tabella();
