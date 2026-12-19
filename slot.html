@@ -746,7 +746,7 @@
   var RIGHE = [
     [['luranch','luranch','luranch'], '×50', 'SUPER PORCO DIO'], [['luranch','luranch','gomma'], '×2', '2 LuRanch sulla stessa linea, in qualsiasi posizione'], [['moto','moto','moto'], '×30', 'Vincita grande'], [['casco','casco','casco'], '×13', 'Vincita grande'],
     [['s2','s2','s2'], '×10', '👑 SOCIO D\'ORO: + 3 giri gratis'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×2', '🏁 sulla riga centrale: PARTENZA, giro turbo ×15 garantito'],
-    [['s0','s4','s7'], '🥊', 'Soci diversi sulla linea: puntata × quota più alta del testa a testa × 50%']
+    [['s0','s4','s7'], '🥊', '3 soci tutti diversi sulla linea: puntata × quota più alta del testa a testa × 50%']
   ];
   function tabella() {
   document.getElementById('tabella').innerHTML = RIGHE.map(function (r) {
@@ -768,7 +768,7 @@
     if (d.bonus) {
       RIGHE.push([['casco', 'casco', 'gomma'], '🔧', 'PIT STOP: 2 Valtinsu, 2 caschi o 2 facce dello stesso socio su una linea → a volte si bloccano due colonne e gira solo la terza. Se fai tris paga come sempre']);
       RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 40) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
-      SIMBOLI = { luranch: 1.25, moto: 3, casco: 4, gomma: 7, bandiera: 7 };
+      SIMBOLI = { luranch: 1.25, moto: 3, casco: 4, gomma: 7, bandiera: 7.6 };
     }
     disegnaRulli(); tabella();
     msg.textContent = 'Punta da 1 a 5 Joint, o 10 con la foglia d\'oro: giocano tutte e 5 le linee';
