@@ -184,12 +184,14 @@
   .h2h-arena { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2px; padding: 12px 6px; border-radius: 16px; overflow: hidden;
     background: repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 10px, transparent 10px 22px), linear-gradient(90deg, rgba(0,60,200,.96), rgba(20,8,30,.97) 50%, rgba(200,20,50,.96));
     border: 2px solid #ffd60a; box-shadow: 0 0 22px rgba(255,214,10,.55), inset 0 0 18px rgba(0,0,0,.6); }
-  .h2h-slot.entra .h2h-arena { animation: arenaScuote .32s .26s ease-out, arenaLinee .9s linear infinite; }
+  .h2h-slot.entra .h2h-arena { animation: arenaScuote .32s .9s ease-out, arenaLinee .9s linear infinite; }
   @keyframes arenaLinee { from { background-position: 0 0, 0 0; } to { background-position: 44px 0, 0 0; } }
   @keyframes arenaScuote { 0% { transform: scale(1.06); } 30% { transform: translateX(-5px) rotate(-1deg); } 60% { transform: translateX(4px) rotate(1deg); } 100% { transform: none; } }
   .h2h-lato { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
-  .h2h-slot.entra .h2h-lato.sx { animation: entraSx .28s cubic-bezier(.3,1.6,.5,1) both; }
-  .h2h-slot.entra .h2h-lato.dx { animation: entraDx .28s cubic-bezier(.3,1.6,.5,1) both; }
+  .h2h-slot.entra .h2h-lato.sx { animation: entraSx .3s cubic-bezier(.3,1.6,.5,1) both, sfidante .5s .3s ease-in-out 1; }
+  .h2h-slot.entra .h2h-lato.dx { animation: entraDx .3s .65s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes sfidante { 0%,100% { transform: none; } 50% { transform: scale(1.12); } }
+  .h2h-slot.entra .h2h-lato .h2h-q { animation: compare .3s .95s ease-out both; }
   @keyframes entraSx { from { transform: translateX(-140%) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes entraDx { from { transform: translateX(140%) rotate(25deg); opacity: 0; } to { transform: none; opacity: 1; } }
   .h2h-f { width: 66px; height: 66px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px #fff, 0 0 12px rgba(0,0,0,.6); background: #ffe7c2; display: grid; place-items: center; }
@@ -199,20 +201,21 @@
   .h2h-n { color: #fff; font-weight: 800; font-size: 15px; line-height: 1.1; text-shadow: 0 1px 2px #000; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .h2h-q { font-family: 'Racing Sans One', sans-serif; font-weight: 400; font-size: 26px; line-height: 1; color: #fff; text-shadow: 0 0 6px #000; }
   .h2h-lato.top .h2h-q { font-size: 34px; color: #ffd60a; text-shadow: 0 0 12px #ff9d00, 0 2px 0 #7a2e00; }
-  .h2h-slot.entra .h2h-lato.top .h2h-q { animation: quotaTop .5s .3s ease-out both; }
+  @keyframes compare { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .h2h-slot.entra .h2h-lato.top .h2h-q { animation: quotaTop .55s 1.05s ease-out both; }
   @keyframes quotaTop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.35); opacity: 1; } 100% { transform: scale(1); } }
   .h2h-centro { position: relative; width: 56px; display: grid; place-items: center; }
   .h2h-vs { position: relative; z-index: 2; font-family: 'Racing Sans One', sans-serif; font-style: italic; color: #fff; font-size: 34px;
     text-shadow: 0 0 10px #ff2e63, 0 0 20px #ff2e63, 3px 3px 0 #000; }
-  .h2h-slot.entra .h2h-vs { animation: vsBotto .35s .22s cubic-bezier(.2,1.8,.4,1) both; }
+  .h2h-slot.entra .h2h-vs { animation: vsBotto .35s .85s cubic-bezier(.2,1.8,.4,1) both; }
   @keyframes vsBotto { from { transform: scale(3.2) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
   .h2h-lampo { position: absolute; width: 140px; height: 140px; left: 50%; top: 50%; margin: -70px 0 0 -70px; border-radius: 50%; z-index: 1;
     background: radial-gradient(circle, #fff 0 8%, #ffd60a 14%, rgba(255,46,99,.7) 32%, transparent 62%); opacity: 0; }
-  .h2h-slot.entra .h2h-lampo { animation: lampo .5s .24s ease-out; }
+  .h2h-slot.entra .h2h-lampo { animation: lampo .5s .88s ease-out; }
   @keyframes lampo { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
   .h2h-vinto { margin: 6px auto 0; width: max-content; padding: 2px 14px; border-radius: 12px; background: rgba(0,0,0,.75); border: 2px solid #22ff55;
     font-family: 'Racing Sans One', sans-serif; font-size: 30px; color: #22ff55; text-shadow: 0 0 10px #22ff55; transform-origin: center; }
-  .h2h-slot.entra .h2h-vinto { animation: timbro .4s .55s cubic-bezier(.2,1.6,.4,1) both; }
+  .h2h-slot.entra .h2h-vinto { animation: timbro .4s 1.4s cubic-bezier(.2,1.6,.4,1) both; }
   @keyframes timbro { from { transform: scale(2.4) rotate(-12deg); opacity: 0; } to { transform: rotate(-3deg); opacity: 1; } }
   .h2h-vinto small { font-family: -apple-system, system-ui, sans-serif; font-size: 12px; color: #d8c9a8; text-shadow: none; }
   .cella.h2h-linea { box-shadow: inset 0 0 0 3px #ff2e63, 0 0 14px #ff2e63; filter: brightness(1.2); }
@@ -657,13 +660,13 @@
           '<div class="h2h-vinto">+' + sf.vincita + ' <small>Joint · quota ' + String(sf.quota).replace('.', ',') + ' × 50%</small></div>';
         box.classList.remove('entra'); void box.offsetWidth; box.classList.add('entra');
         var cab = document.querySelector('.cabinato');
-        setTimeout(function () { cab.classList.remove('botto'); void cab.offsetWidth; cab.classList.add('botto'); }, 260);
+        setTimeout(function () { cab.classList.remove('botto'); void cab.offsetWidth; cab.classList.add('botto'); }, 900);
         k++;
-        if (k < sfide.length) setTimeout(mostra, 1500);
+        if (k < sfide.length) setTimeout(mostra, 2300);
         else setTimeout(function () {
           box.classList.add('esce');
           setTimeout(function () { celle(sfide[sfide.length - 1].linea, 'h2h-linea', false); box.remove(); ok(); }, 220);
-        }, sfide.length > 1 ? 1600 : 1750);
+        }, 2400);
       }
       setTimeout(mostra, 150);
     });
