@@ -25,10 +25,26 @@
   var ACCORDI = ['C', 'C', 'G', 'C', 'C', 'F', 'G', 'C', 'F', 'C', 'G', 'G', 'F', 'G', 'G', 'C'];
   var BASSI = { C: ['C3', 'G3'], F: ['F3', 'C3'], G: ['G3', 'D3'] };
 
+  function silenzio() { // WAV di mezzo secondo di silenzio, come data URI
+    var n = 4000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+    function str(o, t) { for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); }
+    str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+    v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true);
+    for (var i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    var b = '', u = new Uint8Array(buf); for (var j = 0; j < u.length; j++) b += String.fromCharCode(u[j]);
+    return 'data:audio/wav;base64,' + btoa(b);
+  }
+
   function musica() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return { ferma: function () {} };
+    // iPhone: con l'interruttore silenzioso attivo Web Audio resta muto; si passa alla sessione "playback"
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    var muto = null;
+    try { muto = new Audio(silenzio()); muto.loop = true; muto.setAttribute('playsinline', ''); var pp = muto.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {}
     var ac = new AC(); if (ac.state === 'suspended') ac.resume();
+    try { var sb = ac.createBufferSource(); sb.buffer = ac.createBuffer(1, 1, 22050); sb.connect(ac.destination); sb.start(0); } catch (e) {}
     var master = ac.createGain(); master.gain.value = 0.0001; master.connect(ac.destination);
     master.gain.exponentialRampToValueAtTime(0.55, ac.currentTime + 0.25);
     var ott = 60 / 118 / 2, t0 = ac.currentTime + 0.12;
@@ -99,7 +115,7 @@
           master.gain.cancelScheduledValues(ac.currentTime);
           master.gain.setValueAtTime(master.gain.value, ac.currentTime);
           master.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.6);
-          setTimeout(function () { ac.close(); }, 800);
+          setTimeout(function () { ac.close(); if (muto) { muto.pause(); muto.src = ''; } }, 800);
         } catch (e) {}
       }
     };
