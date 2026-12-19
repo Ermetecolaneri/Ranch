@@ -657,7 +657,7 @@
           '<div class="h2h-arena">' + lato(sf.a, quota(1 / qa), aTop, 'sx') +
           '<div class="h2h-centro"><i class="h2h-lampo"></i><span class="h2h-vs">VS</span></div>' +
           lato(sf.b, quota(1 / qb), !aTop, 'dx') + '</div>' +
-          '<div class="h2h-vinto">+' + sf.vincita + ' <small>Joint · quota ' + String(sf.quota).replace('.', ',') + ' × 50%</small></div>';
+          '<div class="h2h-vinto">+' + sf.vincita + ' <small>Joint · quota ' + String(sf.quota).replace('.', ',') + ' × 32%</small></div>';
         box.classList.remove('entra'); void box.offsetWidth; box.classList.add('entra');
         var cab = document.querySelector('.cabinato');
         setTimeout(function () { cab.classList.remove('botto'); void cab.offsetWidth; cab.classList.add('botto'); }, 900);
@@ -796,7 +796,7 @@
   var RIGHE = [
     [['luranch','luranch','luranch'], '×50', 'SUPER PORCO DIO'], [['luranch','luranch','gomma'], '×2', '2 LuRanch sulla stessa linea, in qualsiasi posizione'], [['moto','moto','moto'], '×30', 'Vincita grande'], [['casco','casco','casco'], '×13', 'Vincita grande'],
     [['s2','s2','s2'], '×10', '👑 SOCIO D\'ORO: + 3 giri gratis'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×2', '🏁 sulla riga centrale: PARTENZA, giro turbo ×15 garantito'],
-    [['s0','s4','s7'], '🥊', '3 soci tutti diversi su una linea: puntata × quota più alta della sfida × 50%. Paga ogni linea']
+    [['s0','s4','s7'], '🥊', '3 soci tutti diversi su una linea: puntata × quota più alta della sfida × 32%. Paga ogni linea']
   ];
   function tabella() {
   document.getElementById('tabella').innerHTML = RIGHE.map(function (r) {
@@ -818,7 +818,7 @@
     if (d.bonus) {
       RIGHE.push([['casco', 'casco', 'gomma'], '🔧', 'PIT STOP: 2 Valtinsu, 2 caschi o 2 facce dello stesso socio su una linea → a volte si bloccano due colonne e gira solo la terza. Se fai tris paga come sempre']);
       RIGHE.push([['s:' + PRESIDENTE, 's:' + PRESIDENTE, 's:' + PRESIDENTE], '★ ×5', 'IL PRESIDENTE: 3 o più facce del Presidente in qualsiasi punto dei rulli → parte il cinegiornale del Ranch e il popolo acclama: puntata × 5']);
-      RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 17) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
+      RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 33) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
       SIMBOLI = { luranch: 1.25, moto: 3, casco: 4, gomma: 7, bandiera: 7.6 };
     }
     disegnaRulli(); tabella();
