@@ -95,6 +95,13 @@
     animation: fogliaAccesa 1.6s ease-in-out infinite alternate; }
   .puntata .chip i em { position: absolute; right: -2px; bottom: -2px; font-style: normal; font-size: 10px; font-weight: 800; color: #888; }
   .puntata .chip i.on em { color: #b9ff9c; text-shadow: 0 0 4px #3fd14a; }
+  .puntata .chip i.oro { width: 34px; margin-left: 4px; }
+  .puntata .chip i.oro img { width: 31px; height: 31px; filter: sepia(1) saturate(3) hue-rotate(-8deg) brightness(.75) grayscale(.5); opacity: .6; animation: none; }
+  .puntata .chip i.oro.on img { filter: sepia(1) saturate(3.2) hue-rotate(8deg) brightness(1.45) drop-shadow(0 0 5px #ffd60a) drop-shadow(0 0 12px #ff9d00); opacity: 1; transform: scale(1.15);
+    animation: fogliaOro 1.2s ease-in-out infinite alternate; }
+  .puntata .chip i.oro em { color: #b8932e; font-size: 9px; right: -4px; }
+  .puntata .chip i.oro.on em { color: #ffe066; text-shadow: 0 0 5px #ff9d00; }
+  @keyframes fogliaOro { from { transform: scale(1.08) rotate(-4deg); } to { transform: scale(1.18) rotate(4deg); } }
   @keyframes fogliaAccesa { from { filter: drop-shadow(0 0 3px #7dff5a) drop-shadow(0 0 6px #3fd14a) saturate(1.3) brightness(1.1); }
                             to { filter: drop-shadow(0 0 6px #b9ff9c) drop-shadow(0 0 14px #3fd14a) saturate(1.4) brightness(1.25); } }
   .gira { width: 104px; height: 104px; border-radius: 50%; border: none; cursor: pointer; font-family: 'Racing Sans One', sans-serif; font-size: 26px; color: #fff;
@@ -419,8 +426,8 @@
   var saldo = 0, puntata = 1, giro = false;
   var chip = document.getElementById('chip');
   function chipDisegna() {
-    chip.innerHTML = [1,2,3,4,5].map(function (n) {
-      return '<i class="' + (n <= puntata ? 'on' : '') + '" data-n="' + n + '">' + foglia(30) + '<em>' + n + '</em></i>';
+    chip.innerHTML = [1,2,3,4,5,10].map(function (n) {
+      return '<i class="' + (n === 10 ? 'oro ' : '') + (n <= puntata ? 'on' : '') + '" data-n="' + n + '">' + foglia(30) + '<em>' + (n === 10 ? '10×' : n) + '</em></i>';
     }).join('');
   }
   chip.addEventListener('click', function (e) {   // tocchi direttamente la foglia per scegliere la puntata
@@ -428,8 +435,8 @@
     if (i && !giro) { puntata = +i.getAttribute('data-n'); chipDisegna(); }
   });
   chipDisegna();
-  document.getElementById('meno').onclick = function () { if (!giro && puntata > 1) { puntata--; chipDisegna(); } };
-  document.getElementById('piu').onclick = function () { if (!giro && puntata < 5) { puntata++; chipDisegna(); } };
+  document.getElementById('meno').onclick = function () { if (!giro && puntata > 1) { puntata = puntata === 10 ? 5 : puntata - 1; chipDisegna(); } };
+  document.getElementById('piu').onclick = function () { if (!giro && puntata < 10) { puntata = puntata === 5 ? 10 : puntata + 1; chipDisegna(); } };
 
   function evidenzia(vinte) {
     var cella = misura(), gap = 6, w = rulli.clientWidth;
@@ -608,8 +615,8 @@
           (coppie.length > 1 ? '<div class="h2h-pag">' + coppie.map(function (c, j) { return '<i' + (j === k ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' : '');
         box.classList.remove('entra'); void box.offsetWidth; box.classList.add('entra');
         k++;
-        if (k < coppie.length) setTimeout(mostra, 2400);
-        else setTimeout(function () { box.classList.add('esce'); setTimeout(function () { box.remove(); ok(); }, 250); }, 2700);
+        if (k < coppie.length) setTimeout(mostra, 2100);
+        else setTimeout(function () { box.classList.add('esce'); setTimeout(function () { box.remove(); ok(); }, 250); }, 2400);
       }
       setTimeout(mostra, 450);
     });
@@ -764,7 +771,7 @@
       SIMBOLI = { luranch: 1.25, moto: 3, casco: 4, gomma: 7, bandiera: 7 };
     }
     disegnaRulli(); tabella();
-    msg.textContent = 'Punta da 1 a 5 Joint: giocano tutte e 5 le linee';
+    msg.textContent = 'Punta da 1 a 5 Joint, o 10 con la foglia d\'oro: giocano tutte e 5 le linee';
     if (d.record.length) {
       document.getElementById('record-box').hidden = false;
       document.getElementById('record').innerHTML = d.record.map(function (r) {
