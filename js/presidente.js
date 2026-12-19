@@ -4,119 +4,25 @@
 (function () {
   'use strict';
 
-  var FRASI = ['VIVA IL PRESIDENTE!', 'LUNGA VITA AL PRESIDENTE!', 'PRESIDENTE SEI MIO PADRE!', 'PRESIDENTE FANNE UNA!',
-    'PRESIDENTE GOAT!', 'PRE-SI-DEN-TE! PRE-SI-DEN-TE!', 'TUTTI CON IL PRESIDENTE!', 'PRESIDENTE, UN AUTOGRAFO!',
-    'GRAZIE PRESIDENTE!', 'IL PRESIDENTE NON SBAGLIA MAI!', 'PRESIDENTE, FACCI SOGNARE!', 'W IL PRESIDENTE!'];
-  var STRISCIONI = ['W IL PRESIDENTE', 'PRESIDENTE GOAT', 'LU RANCH AMA IL PRESIDENTE', 'PRESIDENTE FANNE UNA', 'SEMPRE CON TE'];
+  var FRASI = ['VIVA IL PRESIDENTE!', 'LUNGA VITA AL PRESIDENTE!', 'PRESIDENTE SEI MIO PADRE!', 'PRESIDENTE FANNE UNA!', 'PRESIDENTE GOAT!'];
+  var STRISCIONI = ['VIVA IL PRESIDENTE', 'LUNGA VITA AL PRESIDENTE', 'PRESIDENTE SEI MIO PADRE', 'PRESIDENTE FANNE UNA', 'PRESIDENTE GOAT'];
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function scegli(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-  // ---------------- musica: marcetta originale in 2/4 ----------------
-  var N = { C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0, B3: 246.94,
-            C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88,
-            C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.0, B5: 987.77, C6: 1046.5, D6: 1174.66 };
-  var MELODIA = [ // [nota, ottavi]
-    ['G4', 1], ['C5', 1],
-    ['E5', 2], ['G5', 1], ['G5', 1], ['G5', 2], ['E5', 1], ['C5', 1], ['D5', 1], ['E5', 1], ['F5', 1], ['D5', 1], ['E5', 2], ['C5', 1], ['C5', 1],
-    ['E5', 2], ['G5', 1], ['G5', 1], ['A5', 2], ['G5', 1], ['F5', 1], ['E5', 1], ['D5', 1], ['C5', 1], ['D5', 1], ['C5', 3], ['G4', 1],
-    ['F5', 2], ['A5', 1], ['F5', 1], ['E5', 2], ['G5', 1], ['E5', 1], ['D5', 1], ['E5', 1], ['F5', 1], ['G5', 1], ['A5', 2], ['G5', 2],
-    ['F5', 2], ['A5', 1], ['C6', 1], ['B5', 2], ['G5', 2], ['A5', 1], ['B5', 1], ['C6', 1], ['D6', 1], ['C6', 4]];
-  var ACCORDI = ['C', 'C', 'G', 'C', 'C', 'F', 'G', 'C', 'F', 'C', 'G', 'G', 'F', 'G', 'G', 'C'];
-  var BASSI = { C: ['C3', 'G3'], F: ['F3', 'C3'], G: ['G3', 'D3'] };
-
-  function silenzio() { // WAV di mezzo secondo di silenzio, come data URI
-    var n = 4000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
-    function str(o, t) { for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); }
-    str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true);
-    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
-    v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true);
-    for (var i = 0; i < n; i++) v.setUint8(44 + i, 128);
-    var b = '', u = new Uint8Array(buf); for (var j = 0; j < u.length; j++) b += String.fromCharCode(u[j]);
-    return 'data:audio/wav;base64,' + btoa(b);
-  }
-
+  // ---------------- musica: marcetta originale (audio/presidente.mp3, suona anche in silenzioso) ----------------
   function musica() {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return { ferma: function () {} };
-    // iPhone: con l'interruttore silenzioso attivo Web Audio resta muto; si passa alla sessione "playback"
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-    var muto = null;
-    try { muto = new Audio(silenzio()); muto.loop = true; muto.setAttribute('playsinline', ''); var pp = muto.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {}
-    var ac = new AC(); if (ac.state === 'suspended') ac.resume();
-    try { var sb = ac.createBufferSource(); sb.buffer = ac.createBuffer(1, 1, 22050); sb.connect(ac.destination); sb.start(0); } catch (e) {}
-    var master = ac.createGain(); master.gain.value = 0.0001; master.connect(ac.destination);
-    master.gain.exponentialRampToValueAtTime(0.55, ac.currentTime + 0.25);
-    var ott = 60 / 118 / 2, t0 = ac.currentTime + 0.12;
-
-    // rumore riusabile
-    var buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = buf.getChannelData(0);
-    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-
-    function ottone(f, t, dur, vol) {
-      [1, 1.004].forEach(function (det, k) {
-        var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
-        o.type = 'sawtooth'; o.frequency.value = f * det;
-        lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t); lp.frequency.linearRampToValueAtTime(2600, t + 0.05); lp.frequency.linearRampToValueAtTime(1500, t + dur);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol * (k ? 0.6 : 1), t + 0.03);
-        g.gain.setValueAtTime(vol * (k ? 0.6 : 1) * 0.8, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(lp); lp.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
-      });
-    }
-    function tuba(f, t, dur) {
-      var o = ac.createOscillator(), g = ac.createGain();
-      o.type = 'triangle'; o.frequency.value = f / 2;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
-    }
-    function rullante(t, vol) {
-      var s = ac.createBufferSource(), g = ac.createGain(), hp = ac.createBiquadFilter();
-      s.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 1800;
-      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-      s.connect(hp); hp.connect(g); g.connect(master); s.start(t, Math.random() * 0.5, 0.15);
-    }
-    function grancassa(t) {
-      var o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.15);
-      g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3);
-    }
-    function piatti(t) {
-      var s = ac.createBufferSource(), g = ac.createGain(), hp = ac.createBiquadFilter();
-      s.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 5000;
-      g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
-      s.connect(hp); hp.connect(g); g.connect(master); s.start(t); s.stop(t + 1.3);
-    }
-    // folla: rumore filtrato che sale e scende
-    var folla = ac.createBufferSource(), fg = ac.createGain(), bp = ac.createBiquadFilter();
-    folla.buffer = buf; folla.loop = true; bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.7;
-    fg.gain.value = 0.06; folla.connect(bp); bp.connect(fg); fg.connect(master); folla.start(t0);
-    var lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.7; lg.gain.value = 0.03;
-    lfo.connect(lg); lg.connect(fg.gain); lfo.start(t0);
-
-    // melodia (dopo la levare)
-    var t = t0, k = 0;
-    MELODIA.forEach(function (n) { ottone(N[n[0]], t, n[1] * ott * 0.92, 0.11); t += n[1] * ott; });
-    // basso e percussioni: la levare dura 2 ottavi, poi 16 battute da 4 ottavi
-    var inizio = t0 + 2 * ott;
-    piatti(inizio);
-    for (var b = 0; b < 16; b++) {
-      var tb = inizio + b * 4 * ott, ac2 = BASSI[ACCORDI[b]];
-      tuba(N[ac2[0]], tb, ott * 0.9); tuba(N[ac2[1]], tb + 2 * ott, ott * 0.9);
-      grancassa(tb);
-      for (k = 0; k < 4; k++) rullante(tb + k * ott, k === 0 ? 0.35 : k === 2 ? 0.25 : 0.12);
-      if (b === 15) { rullante(tb + 3.5 * ott, 0.2); piatti(tb + 4 * ott); grancassa(tb + 4 * ott); }
-    }
-    var fine = inizio + 16 * 4 * ott + 1.4;
+    var au = null;
+    try {
+      au = new Audio('audio/presidente.mp3?v=1');
+      au.setAttribute('playsinline', ''); au.preload = 'auto';
+      var pr = au.play(); if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) { au = null; }
     return {
-      durata: fine - ac.currentTime,
       ferma: function () {
-        try {
-          master.gain.cancelScheduledValues(ac.currentTime);
-          master.gain.setValueAtTime(master.gain.value, ac.currentTime);
-          master.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.6);
-          setTimeout(function () { ac.close(); if (muto) { muto.pause(); muto.src = ''; } }, 800);
-        } catch (e) {}
+        if (!au) return;
+        var v = 1, k = setInterval(function () { v -= 0.1; try { au.volume = Math.max(0, v); } catch (e) {} if (v <= 0) { clearInterval(k); au.pause(); } }, 60);
+        setTimeout(function () { try { au.pause(); } catch (e) {} }, 900);
       }
     };
   }
@@ -124,7 +30,7 @@
   // ---------------- scena ----------------
   function gioca(box, opz) {
     opz = opz || {};
-    var durata = opz.durata || 10500;
+    var durata = opz.durata || 12000;
     return new Promise(function (fatto) {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var wrap = document.createElement('div');
