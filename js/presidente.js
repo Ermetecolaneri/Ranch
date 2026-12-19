@@ -14,7 +14,7 @@
   function musica() {
     var au = null;
     try {
-      au = new Audio('audio/presidente.mp3?v=3');
+      au = new Audio('audio/presidente.mp3?v=4');
       au.setAttribute('playsinline', ''); au.preload = 'auto';
       var pr = au.play(); if (pr && pr.catch) pr.catch(function () {});
     } catch (e) { au = null; }
