@@ -14,7 +14,7 @@
   function musica() {
     var au = null;
     try {
-      au = new Audio('audio/presidente.mp3?v=1');
+      au = new Audio('audio/presidente.mp3?v=2');
       au.setAttribute('playsinline', ''); au.preload = 'auto';
       var pr = au.play(); if (pr && pr.catch) pr.catch(function () {});
     } catch (e) { au = null; }
@@ -30,7 +30,7 @@
   // ---------------- scena ----------------
   function gioca(box, opz) {
     opz = opz || {};
-    var durata = opz.durata || 12000;
+    var durata = opz.durata || 13000;
     return new Promise(function (fatto) {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var wrap = document.createElement('div');
