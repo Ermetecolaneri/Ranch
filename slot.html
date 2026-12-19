@@ -408,6 +408,7 @@
     if (k === 'moto') return '<img class="s-img" src="' + MOTO + '" alt="Valtinsu">';
     if (k === 'casco' || k === 'gomma') return '<img class="s-foto" src="img/slot/' + k + '.png" alt="' + k + '">';
     if (k === 'bandiera') return '<img src="img/slot/bandiera.svg" alt="bandiera">';
+    if (k === 'sasso') return '<img src="img/slot/sasso.svg?v=1" alt="sasso">';
     var s = SOCIID[k.slice(2)] || ['?', '', ''];
     return '<div class="s-socio">' + (s[2] ? '<img src="' + DB + 'avatar/' + s[2] + '" alt="' + s[0] + '" onerror="this.outerHTML=\'<div class=ini>' + s[0][0] + '</div>\'">' : '<div class="ini">' + s[0][0] + '</div>') + (s[1] !== '' && s[1] != null ? '<b>' + s[1] + '</b>' : '') + '</div>';
   }
@@ -697,7 +698,7 @@
           '<div class="h2h-arena">' + lato(sf.a, quota(1 / qa), aTop, 'sx') +
           '<div class="h2h-centro"><i class="h2h-lampo"></i><span class="h2h-vs">VS</span></div>' +
           lato(sf.b, quota(1 / qb), !aTop, 'dx') + '</div>' +
-          '<div class="h2h-vinto">+' + sf.vincita + ' <small>Joint · quota ' + String(sf.quota).replace('.', ',') + ' × 25%</small></div>';
+          '<div class="h2h-vinto">+' + sf.vincita + ' <small>Joint · quota ' + String(sf.quota).replace('.', ',') + ' × 50%</small></div>';
         box.classList.remove('entra'); void box.offsetWidth; box.classList.add('entra');
         var cab = document.querySelector('.cabinato');
         setTimeout(function () { cab.classList.remove('botto'); void cab.offsetWidth; cab.classList.add('botto'); }, 900);
@@ -836,7 +837,7 @@
   var RIGHE = [
     [['luranch','luranch','luranch'], '×50', 'SUPER PORCO DIO'], [['luranch','luranch','gomma'], '×2', '2 LuRanch sulla stessa linea, in qualsiasi posizione'], [['moto','moto','moto'], '×30', 'Vincita grande'], [['casco','casco','casco'], '×13', 'Vincita grande'],
     [['s2','s2','s2'], '×10', '👑 SOCIO D\'ORO: + 3 giri gratis'], [['gomma','gomma','gomma'], '×4', 'Vincita normale'], [['bandiera','bandiera','bandiera'], '×2', '🏁 sulla riga centrale: PARTENZA, giro turbo ×15 garantito'],
-    [['s0','s4','s7'], '🥊', '3 soci tutti diversi su una linea: puntata × quota più alta della sfida × 25%. Paga ogni linea']
+    [['s0','s4','s7'], '🥊', '3 soci tutti diversi su una linea: puntata × quota più alta della sfida × 50%. Paga ogni linea']
   ];
   function tabella() {
   document.getElementById('tabella').innerHTML = RIGHE.map(function (r) {
@@ -861,7 +862,8 @@
       RIGHE.push([['casco', 'casco', 'gomma'], '🔧', 'PIT STOP: 2 Valtinsu, 2 caschi o 2 facce dello stesso socio su una linea → a volte si bloccano due colonne e gira solo la terza. Se fai tris paga come sempre']);
       RIGHE.push([['s:' + PRESIDENTE, 's:' + PRESIDENTE, 's:' + PRESIDENTE], '★ ×4', 'IL PRESIDENTE: 3 o più facce del Presidente in qualsiasi punto dei rulli → parte il cinegiornale del Ranch e il popolo acclama: puntata × 4']);
       RIGHE.push([['gomma', 'moto', 'casco'], '🌀', 'DERAPATA: a sorpresa (circa 1 giro su 65) le righe sbandano di lato e cade una griglia nuova: giro extra gratis']);
-      SIMBOLI = { luranch: 1.25, moto: 2.5, casco: 3.5, gomma: 7, bandiera: 7.6 };
+      SIMBOLI = { luranch: 1.25, moto: 2.5, casco: 3.5, gomma: 7, bandiera: 7.6, sasso: 2.2 };
+      RIGHE.push([['sasso', 'sasso', 'sasso'], '—', 'Sasso in pista: non paga niente']);
     }
     disegnaRulli(); tabella();
     msg.textContent = 'Punta da 1 a 5 Joint, o 10 con la foglia d\'oro: giocano tutte e 5 le linee';
