@@ -773,8 +773,9 @@
     }).then(function () {
       document.querySelectorAll('.cella.coppia').forEach(function (x) { x.classList.remove('coppia'); });
       if (p.vincita > 0) {
-        evidenzia([{ i: p.linea, coin: p.vincita }]);
-        ban.innerHTML = '<b>✅ TRIS AI BOX!</b><small>+' + p.vincita + ' Joint</small>'; ban.classList.add('ok');
+        if (p.linee && p.linee.length) evidenzia(p.linee.map(function (l) { return { i: l.i, coin: l.coin }; }));
+        else evidenzia([{ i: p.linea, coin: p.vincita }]);
+        ban.innerHTML = '<b>' + (p.molt ? '✅ TRIS AI BOX!' : '✅ PIT STOP RIUSCITO!') + '</b><small>+' + p.vincita + ' Joint</small>'; ban.classList.add('ok');
         msg.textContent = '🔧 Pit stop riuscito: +' + p.vincita + ' Joint';
       } else {
         ban.innerHTML = '<b>Niente da fare</b><small>si riparte dai box</small>'; ban.classList.add('ko');
